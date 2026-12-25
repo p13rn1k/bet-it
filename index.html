@@ -362,17 +362,19 @@ function begunEv(){const E=new Map(),add=(eid,sp,lk,tip,x)=>{const d=Date.now()-
  for(const m of M)add(m.x.id,m.sport,m.key,m.x.tip,{lg:m.league,hn:m.hn,an:m.an});
  for(const [l,own] of [[B,true],[H,false]])for(const x of l){if(x.result)continue;const sp=x.sport||x.psport,e=add(x.eid,sp,x.key||x.psport,x.tip,x.label?{lg:x.league,hn:x.name.split(' – ')[0],an:x.name.split(' – ')[1]}:{lg:x.league});if(!e)continue;if(!x.label)e.box=true;if(own)e.mine=true}
  return[...E.values()]}
-const need=e=>{const r=LV[e.eid];return!r||!['final','off'].includes(r.s)||(e.box&&r.s==='final'&&!r.box)};
+const need=e=>{const r=LV[e.eid];return!r||!['final','off'].includes(r.s)||(e.box&&r.s==='final'&&!r.bf)};
+/* zawodnika rozliczamy dopiero ze statystyk pobranych po koncu meczu (bf), nie z ostatnich na zywo */
+const botRes=x=>{const r=LV[x.eid];if(!r||(!x.label&&r.s==='final'&&!r.bf))return null;const w=Live.settle(x,r);return w&&{result:w,actual:w==='void'&&r.s==='off'?null:Live.actual(x,r)}};
 async function poll(){if(busy||document.hidden||!D)return;const Q=begunEv().filter(need);if(!Q.length){lbar();return}busy=true;let ok=0,err=0;const now=Date.now();
  const jget=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return r.json()};
  const G={};for(const e of Q)(G[e.sp+'|'+e.lk+'|'+usday(e.tip)]=G[e.sp+'|'+e.lk+'|'+usday(e.tip)]||[]).push(e);
- await Promise.all(Object.entries(G).map(async([k,l])=>{const[sp,lk,d]=k.split('|');try{const j=await jget(`${API}${DIR[sp]}${lk}/scoreboard?dates=${d}&limit=300`);for(const e of l){const v=(j.events||[]).find(x=>x.id===e.eid);if(v)LV[e.eid]={...(LV[e.eid]?.box?{box:LV[e.eid].box}:{}),...Live.fromEvent(v,sp),at:now}}ok++}catch(x){err++}}));
+ await Promise.all(Object.entries(G).map(async([k,l])=>{const[sp,lk,d]=k.split('|');try{const j=await jget(`${API}${DIR[sp]}${lk}/scoreboard?dates=${d}&limit=300`);for(const e of l){const v=(j.events||[]).find(x=>x.id===e.eid);if(v)LV[e.eid]={...(LV[e.eid]?.box?{box:LV[e.eid].box,bf:LV[e.eid].bf}:{}),...Live.fromEvent(v,sp),at:now}}ok++}catch(x){err++}}));
  /* statystyki zawodnikow: najpierw Twoje typy, najwyzej 6 meczow naraz */
  const P=Q.filter(e=>e.box&&LV[e.eid]&&['live','final'].includes(LV[e.eid].s)).sort((x,y)=>y.mine-x.mine).slice(0,6);
- await Promise.all(P.map(async e=>{try{const r=Live.fromSummary(await jget(`${API}${DIR[e.sp]}${e.lk}/summary?event=${e.eid}`),e.sp);if(r?.box)LV[e.eid]={...LV[e.eid],box:r.box}}catch(x){err++}}));
+ await Promise.all(P.map(async e=>{try{const r=Live.fromSummary(await jget(`${API}${DIR[e.sp]}${e.lk}/summary?event=${e.eid}`),e.sp);if(r?.box)LV[e.eid]={...LV[e.eid],box:r.box,bf:r.s==='final'}}catch(x){err++}}));
  busy=false;bad=!ok&&err>0;if(ok)last=now;mem('wyniki-espn',LV);
  /* rozliczenie kuponow, tylko raz na typ, zeby nie cofac recznych zmian */
- let ch=false;B=B.map(x=>{if(x.result||x.auto)return x;const w=Live.settle(x,LV[x.eid]);if(!w)return x;ch=true;return{...x,result:w,actual:Live.actual(x,LV[x.eid]),auto:1}});if(ch)keep();redraw()}
+ let ch=false;B=B.map(x=>{if(x.result||x.auto)return x;const w=botRes(x);if(!w)return x;ch=true;return{...x,...w,auto:1}});if(ch)keep();redraw()}
 const lst=r=>r.s==='final'?'koniec':r.s==='off'?'odwołany lub przełożony':r.s==='pre'?'zaraz się zacznie':r.clock?'trwa, '+esc(r.clock):'trwa';
 function now(x){if(x.result)return'';const r=LV[x.eid];if(!r||new Date(x.tip)>Date.now())return'';const v=x.label?null:Live.value(x,r);
  return`<div class="now">${r.s==='pre'||r.s==='off'?'Mecz':x.label?`Wynik ${r.hs}:${r.as}`:v!=null?`${esc(N[x.stat]||x.stat)}: ${v}`:`Mecz ${esc(r.h)} ${r.hs}:${r.as} ${esc(r.a)}`} <span class="sm">(${lst(r)})</span></div>`}
@@ -473,10 +475,12 @@ function start(sp,pp,h){D=pp;H=h;S=sp;M=Teams.all(sp);KEY='linie-'+ldate(Date.no
  if(!D.players.some(p=>p.sport===pf))pf=D.players[0]?.sport||'nba';
  const age=(Date.now()-new Date(sp.updated))/36e5;$('sub').innerHTML=`Aktualizacja ${new Date(sp.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${age>5?'. <span class="mid">Bot dawno nie działał, kursy mogą być nieaktualne.</span>':''}`;
  mine();$('src').textContent='Źródła danych: '+sp.sources.join(', ')+'.';lists();
+ hist();lbar()}
+function hist(){/* typy bota rozliczamy od razu na stronie, bot zapisze to samo przy nastepnym uruchomieniu */
+ H=H.map(x=>x.result?x:{...x,...botRes(x)});const h=H;
  const done=h.filter(x=>x.result==='hit'||x.result==='miss'),ok=done.filter(x=>x.result==='hit').length;
  $('rec').innerHTML=done.length?dial(Math.round(ok/done.length*100),Math.round(ok/done.length*100)+'<small>%</small>','up')+`Trafione ${ok} z ${done.length} (${Math.round(ok/done.length*100)}%). `+[...Object.keys(SP),'p-nba','p-nfl','p-nhl'].map(k=>{const g=done.filter(x=>(x.psport?'p-'+x.psport:x.sport)===k);return g.length?`${k[1]==='-'?'zawodnicy '+k.slice(2).toUpperCase():SP[k]} ${g.filter(x=>x.result==='hit').length}/${g.length}`:''}).filter(Boolean).join(', ')+'.':'Pierwsze wyniki pojawią się po rozegraniu meczów. Śledzone są wszystkie typy z zakładki Typy.';
- hist();lbar()}
-function hist(){const h=H,at=x=>tipOf(x)||x.slate+'T23:59:00Z',row=x=>`<div class="rw"><b>${tipOf(x)?hm(tipOf(x)):'–'}</b><div><div class="nm">${esc(x.name)}</div><div class="sm">${txt(x)}</div>${now(x)}</div><span class="st ${rc(x.result)}">${rt(x.result)}${x.actual!=null?' '+esc(x.actual):''}</span></div>`;
+ const at=x=>tipOf(x)||x.slate+'T23:59:00Z',row=x=>`<div class="rw"><b>${tipOf(x)?hm(tipOf(x)):'–'}</b><div><div class="nm">${esc(x.name)}</div><div class="sm">${txt(x)}</div>${now(x)}</div><span class="st ${rc(x.result)}">${rt(x.result)}${x.actual!=null?' '+esc(x.actual):''}</span></div>`;
  /* czekajace od najblizszego, rozliczone od najnowszego */
  const days=l=>l.map((x,i)=>{const d=ldate(at(x));return(i&&ldate(at(l[i-1]))===d?'':`<h3>${esc(cap(day(d,{weekday:'long',day:'numeric',month:'long'})))}</h3>`)+row(x)}).join('');
  const by=(x,y)=>new Date(at(x))-new Date(at(y)),wait=h.filter(x=>!x.result).sort(by),old=h.filter(x=>x.result).sort((x,y)=>by(y,x)).slice(0,60);

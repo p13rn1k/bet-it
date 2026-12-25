@@ -51,6 +51,6 @@
     return`Prognoza modelu z linią rynku: ${m.hn} ${num(m.eh)}, ${m.an} ${num(m.ea)} pkt.`}
   function all(S){const o=[];for(const L of S.leagues){if(!L.fixtures.length||L.results.length<20)continue;const F=fit(L);for(const x of L.fixtures)o.push(match(L,F,x))}return o}
   const top=(M,n)=>M.filter(m=>m.pick).sort((a,b)=>b.pick.p-a.pick.p).slice(0,n);
-  const api={parse,fit,probs,match,all,top,hc};
+  const api={fair,parse,fit,probs,match,all,top,hc};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Teams=api;
 })(typeof window!=='undefined'?window:globalThis);

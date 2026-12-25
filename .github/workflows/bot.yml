@@ -1,7 +1,7 @@
 name: Bot i strona
 on:
   schedule:
-    - cron: '23 5,10,14,16,19,22 * * *' # UTC; zima w Polsce: 6:23, 11:23, 15:23, 17:23, 20:23, 23:23
+    - cron: '23 * * * *' # co godzine, zeby lapac ruch kursow
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
         run: |
           git config user.name "typy-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sports.json players.json history.json
+          git add sports.json players.json history.json odds.json
           git diff --cached --quiet || (git commit -m "Dane bota" && git pull --rebase && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

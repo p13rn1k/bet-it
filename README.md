@@ -10,6 +10,7 @@ Bot (`bot.js`) pobiera z ESPN mecze, kursy i statystyki, liczy typy i rozlicza p
 Lokalnie: `node bot.js`, potem `python3 -m http.server`.
 
 ## Pliki
+- `compare.js` porównanie bukmacherów z The Odds API; klucz tylko w Settings → Secrets → Actions jako `ODDS_API_KEY`
 - `market.js` ruch kursów i value
 - `teams.js` mecze, `players.js` zawodnicy, `live.js` wyniki na żywo i rozliczanie
 - `sports.json`, `players.json`, `history.json`, `odds.json` dane zapisywane przez bota

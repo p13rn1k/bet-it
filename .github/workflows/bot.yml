@@ -17,11 +17,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node bot.js
+        env: {ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}'}
       - name: Zapisz dane
         run: |
           git config user.name "typy-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sports.json players.json history.json odds.json
+          git add sports.json players.json history.json odds.json quota.json
           git diff --cached --quiet || (git commit -m "Dane bota" && git pull --rebase && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

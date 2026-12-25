@@ -1,6 +1,6 @@
 /* Bot: pobiera z ESPN mecze, kursy, linie na zawodnikow i wyniki, liczy typy i rozlicza poprzednie.
    Uruchomienie: node bot.js (Node 20+). Bez kluczy i bez zewnetrznych bibliotek. Zapis: sports.json, players.json, history.json, odds.json */
-const fs=require('fs'),path=require('path'),T=require('./teams.js'),P=require('./players.js'),V=require('./live.js'),K=require('./market.js');
+const fs=require('fs'),path=require('path'),T=require('./teams.js'),P=require('./players.js'),V=require('./live.js'),K=require('./market.js'),Q=require('./compare.js');
 const NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now(),HOURS=48,DAY=864e5;
 const SITE='https://site.api.espn.com/apis/site/v2/sports/',CORE='https://sports.core.api.espn.com/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/sports/';
 /* k = sila sciagania do sredniej w prognozie wyniku */
@@ -27,7 +27,7 @@ async function league(l,prev){
   teams[id(h)]=h.team.shortDisplayName||h.team.name;teams[id(a)]=a.team.shortDisplayName||a.team.name;const n=e.competitions[0].notes?.[0]?.headline;
   const t=Date.parse(e.date);if(st.completed&&/FINAL|FULL_TIME/.test(st.name))results.push([wday(e.date).slice(5),id(h),+h.score,+a.score,id(a)].join('|')+(/OT|SO|OT\d|Pen/i.test(st.shortDetail||'')?'|D':''));
   /* rozpoczete zostaja 18 godzin na liscie wynikow na zywo */
-  if(!/POSTPONED|CANCELED/.test(st.name)&&(st.state==='pre'||t<=NOW)&&t>NOW-18*36e5&&t<NOW+HOURS*36e5&&e.timeValid!==false)fixtures.push({id:e.id,home:id(h),away:id(a),tip:new Date(t).toISOString().replace('.000',''),...K.read(e)})}
+  if(!/POSTPONED|CANCELED/.test(st.name)&&(st.state==='pre'||t<=NOW)&&t>NOW-18*36e5&&t<NOW+HOURS*36e5&&e.timeValid!==false)fixtures.push({id:e.id,home:id(h),away:id(a),full:[h.team.displayName,a.team.displayName],tip:new Date(t).toISOString().replace('.000',''),...K.read(e)})}
  return{key:l.key,sport:l.sport,name:l.name,teams,results:results.slice(-600),fixtures}}
 /* ---- zawodnicy: tylko z prawdziwymi kursami powyzej i ponizej ---- */
 const PR={nba:{'Total Points':'PTS','Total Rebounds':'REB','Total Assists':'AST','Total 3-Point Field Goals':'3PM','Total Points, Rebounds, and Assists':'PRA','Total Points and Rebounds':'PR','Total Points and Assists':'PA','Total Assists and Rebounds':'RA'},
@@ -79,14 +79,15 @@ function analysis(M,PL){const A={},SP={football:'Piłka nożna',nba:'NBA',nfl:'N
 (async()=>{
  const old=read('sports.json',{leagues:[]}),H=read('history.json',[]);
  const L=(await pool(LG,l=>league(l,old.leagues.find(o=>o.key===l.key)),3)).filter(Boolean);if(!L.length)throw new Error('ESPN nie odpowiada, dane zostaja bez zmian');
- const S={updated:new Date(NOW).toISOString(),sources:['ESPN (wyniki, statystyki)','DraftKings przez ESPN (kursy)'],leagues:L},_=await books(L),M=T.all(S).filter(m=>ahead(m.x));
+ const S={updated:new Date(NOW).toISOString(),sources:['ESPN (wyniki, statystyki)','DraftKings przez ESPN (kursy)'],leagues:L},_=await books(L),cs=await Q.run(L,old.leagues,read('quota.json',{}),NOW),M=T.all(S).filter(m=>ahead(m.x));
  const PL=(await players(L.filter(l=>!l.stale))).sort((a,b)=>P.best(b).prob-P.best(a).prob);
- S.analysis=analysis(M,PL);
+ S.analysis=analysis(M,PL);S.cmp={on:cs.on,at:cs.at,left:cs.left,err:cs.err};
  if(M.some(m=>m.mk.some(o=>!(o.p>=0&&o.p<=1))))throw new Error('Bledna szansa w wynikach modelu');
  await settle(H);
  const has=(e,n)=>H.some(x=>x.eid===e&&x.name===n);
  for(const k of ['football','nba','nfl','nhl']){for(const m of T.top(M.filter(m=>m.sport===k),5)){const n=m.hn+' – '+m.an,o=m.pick;if(has(m.x.id,n))continue;H.push({slate:wday(m.x.tip),eid:m.x.id,sport:k,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:n,stat:o.k,label:o.label[0].toUpperCase()+o.label.slice(1),line:o.k==='O'||o.k==='U'?m.total:null,score:pc(o.p),odds:o.odds||null,result:null,actual:null})}
   for(const p of PL.filter(p=>p.sport===k).slice(0,5)){const b=P.best(p);if(has(p.eid,p.name))continue;H.push({slate:wday(p.tip),eid:p.eid,psport:k,league:k.toUpperCase(),name:p.name,espn:p.espn,stat:b.stat,dir:b.dir,line:b.line,score:b.score,odds:b.odds,tip:p.tip,result:null,actual:null})}}
- write('odds.json',track(read('odds.json',{}),L));write('sports.json',S);write('players.json',{updated:S.updated,players:PL});write('history.json',H.slice(-3000));
+ write('quota.json',cs);write('odds.json',track(read('odds.json',{}),L));write('sports.json',S);write('players.json',{updated:S.updated,players:PL});write('history.json',H.slice(-3000));
+ console.log(cs.on?`The Odds API: dzis ${cs.used}, zostalo ${cs.left}${cs.err?', blad '+cs.err:''}`:'The Odds API: brak klucza ODDS_API_KEY');
  console.log(`Mecze ${M.length}, typy ${M.filter(m=>m.pick).length}, zawodnicy ${PL.length}, historia ${H.length}, zapytania ${calls}, bledy ${fails.length}`);fails.slice(0,5).forEach(f=>console.log(' ',f));
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,7 @@
 /* Bot: pobiera z ESPN mecze, kursy, linie na zawodnikow i wyniki, liczy typy i rozlicza poprzednie.
    Uruchomienie: node bot.js (Node 20+). Bez kluczy i bez zewnetrznych bibliotek. Zapis: sports.json, players.json, history.json, odds.json */
 const fs=require('fs'),path=require('path'),T=require('./teams.js'),P=require('./players.js'),V=require('./live.js'),K=require('./market.js'),Q=require('./compare.js');
-const NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now(),HOURS=48,DAY=864e5;
+const NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now(),HOURS=48,FAR=240,DAY=864e5;
 const SITE='https://site.api.espn.com/apis/site/v2/sports/',CORE='https://sports.core.api.espn.com/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/sports/';
 /* k = sila sciagania do sredniej w prognozie wyniku */
 const LG=[
@@ -18,17 +18,17 @@ const dec=a=>{if(a==null||a==='')return null;if(/^even$/i.test(a))return 2;const
 const side=(ev,w)=>ev.competitions[0].competitors.find(c=>c.homeAway===w);
 async function league(l,prev){
  const months=[];const start=l.sport==='football'||l.sport==='nfl'?8:10,d0=new Date(NOW),y=d0.getUTCMonth()+1>=8?d0.getUTCFullYear():d0.getUTCFullYear()-1;
- for(let m=start,yy=y;;m++){if(m>12){m=1;yy++}months.push(`${yy}${String(m).padStart(2,'0')}`);if(yy*12+m>=new Date(NOW+HOURS*36e5).getUTCFullYear()*12+new Date(NOW+HOURS*36e5).getUTCMonth()+1||months.length>11)break}
+ for(let m=start,yy=y;;m++){if(m>12){m=1;yy++}months.push(`${yy}${String(m).padStart(2,'0')}`);if(yy*12+m>=new Date(NOW+FAR*36e5).getUTCFullYear()*12+new Date(NOW+FAR*36e5).getUTCMonth()+1||months.length>11)break}
  const js=await pool(months,m=>get(`${SITE}${DIR[l.sport]}${l.key}/scoreboard?dates=${m}&limit=500`),4);if(js.some(j=>!j))return prev?{...prev,fixtures:prev.fixtures.filter(x=>Date.parse(x.tip)>NOW-18*36e5),stale:true}:null;
- const E=[...new Map(js.flatMap(j=>j.events||[]).map(e=>[e.id,e])).values()].filter(e=>e.season?.type!==1||l.sport==='football').sort((a,b)=>a.date<b.date?-1:1),teams={},results=[],fixtures=[];
+ const E=[...new Map(js.flatMap(j=>j.events||[]).map(e=>[e.id,e])).values()].filter(e=>e.season?.type!==1||l.sport==='football').sort((a,b)=>a.date<b.date?-1:1),teams={},results=[],fixtures=[],later=[];
  for(const e of E){const h=side(e,'home'),a=side(e,'away');if(!h||!a||/^TB[DA]$/.test(h.team.abbreviation+'')||/^TB[DA]$/.test(a.team.abbreviation+''))continue;const st=e.status.type,id=x=>l.sport==='football'?x.team.shortDisplayName:x.team.abbreviation;
   /* mecze pokazowe (All-Star) nie licza sie do formy */
   if(/all.?star/i.test(e.name||''))continue;
   teams[id(h)]=h.team.shortDisplayName||h.team.name;teams[id(a)]=a.team.shortDisplayName||a.team.name;const n=e.competitions[0].notes?.[0]?.headline;
-  const t=Date.parse(e.date);if(st.completed&&/FINAL|FULL_TIME/.test(st.name))results.push([wday(e.date).slice(5),id(h),+h.score,+a.score,id(a)].join('|')+(/OT|SO|OT\d|Pen/i.test(st.shortDetail||'')?'|D':''));
+  const t=Date.parse(e.date);if(st.completed&&/FINAL|FULL_TIME/.test(st.name))results.push([wday(e.date).slice(5),id(h),+h.score,+a.score,id(a)].join('|')+(q=>(/OT|SO|OT\d|Pen/i.test(st.shortDetail||'')?'|D':q?'|':'')+(q?'|'+[...q.c,...q.k,...q.s].join('|'):''))(l.sport==='football'&&V.extra(e.competitions[0])));
   /* rozpoczete zostaja 18 godzin na liscie wynikow na zywo */
-  if(!/POSTPONED|CANCELED/.test(st.name)&&(st.state==='pre'||t<=NOW)&&t>NOW-18*36e5&&t<NOW+HOURS*36e5&&e.timeValid!==false)fixtures.push({id:e.id,home:id(h),away:id(a),full:[h.team.displayName,a.team.displayName],tip:new Date(t).toISOString().replace('.000',''),...K.read(e)})}
- return{key:l.key,sport:l.sport,name:l.name,teams,results:results.slice(-600),fixtures}}
+  if(!/POSTPONED|CANCELED/.test(st.name)&&(st.state==='pre'||t<=NOW)&&t>NOW-18*36e5&&t<NOW+FAR*36e5&&e.timeValid!==false)(t<NOW+HOURS*36e5?fixtures:later).push({id:e.id,home:id(h),away:id(a),full:[h.team.displayName,a.team.displayName],tip:new Date(t).toISOString().replace('.000',''),...K.read(e)})}
+ return{key:l.key,sport:l.sport,name:l.name,teams,results:results.slice(-600),fixtures,later}}
 /* ---- zawodnicy: tylko z prawdziwymi kursami powyzej i ponizej ---- */
 const PR={nba:{'Total Points':'PTS','Total Rebounds':'REB','Total Assists':'AST','Total 3-Point Field Goals':'3PM','Total Points, Rebounds, and Assists':'PRA','Total Points and Rebounds':'PR','Total Points and Assists':'PA','Total Assists and Rebounds':'RA'},
  nhl:{'Total Points':'P','Total Assists':'A','Total Shots on Goal':'SOG'},
@@ -62,6 +62,13 @@ async function books(L){let r;try{r=await fetch('https://www.football-data.co.uk
   /* druzyna gra najwyzej raz dziennie, wiec wystarczy zgodnosc jednej nazwy, ligi i dnia */
   const c=l.fixtures.filter(x=>new Date(x.tip).toLocaleDateString('sv-SE',{timeZone:'Europe/London'})===d&&(norm(x.home)===norm(g.HomeTeam)||norm(x.away)===norm(g.AwayTeam)));if(c.length!==1)continue;const b={at:new Date(at).toISOString()};
   for(const [k,s] of [['1','H'],['X','D'],['2','A'],...(c[0].line?.total===2.5?[['O','>2.5'],['U','<2.5']]:[])]){const z=Object.keys(BK).map(n=>[+g[n+s]||0,BK[n]]).sort((a,b)=>b[0]-a[0])[0];if(z[0]>1)b[k]=z}c[0].books=b}}
+/* ---- mecze bezposrednie (pilka, raz na mecz) i kontuzje (NBA, NFL, NHL) ---- */
+async function extras(L,old){const seen=new Map(old.flatMap(l=>[...l.fixtures,...(l.later||[])]).filter(x=>x.h2h).map(x=>[x.id,x.h2h])),W=[];
+ for(const l of L)if(l.sport==='football')for(const x of [...l.fixtures,...(l.later||[])]){if(seen.has(x.id))x.h2h=seen.get(x.id);else if(ahead(x))W.push([l,x])}
+ W.sort((a,b)=>a[1].tip<b[1].tip?-1:1);await pool(W.slice(0,150),async([l,x])=>{const s=await get(`${SITE}${DIR[l.sport]}${l.key}/summary?event=${x.id}`);if(!s)return;const E=(s.seasonseries||[]).find(q=>q.type==='head-to-head')?.events||[];
+  x.h2h=E.filter(e=>e.statusType?.completed).map(e=>{const c=w=>e.competitors.find(z=>z.homeAway===w),h=c('home'),a=c('away'),n=h?.team.displayName===x.full[0];return h&&a&&(n||a.team.displayName===x.full[0])?[e.date.slice(0,10),n?1:0,+(n?h:a).score,+(n?a:h).score]:null}).filter(g=>g&&g[2]>=0&&g[3]>=0).sort((p,q)=>p[0]<q[0]?1:-1).slice(0,6)});
+ await pool(L.filter(l=>l.sport!=='football'),async l=>{const j=await get(`${SITE}${DIR[l.sport]}${l.key}/injuries`);if(!j)return;const N={};for(const x of [...l.fixtures,...(l.later||[])]){N[x.full[0]]=x.home;N[x.full[1]]=x.away}l.inj={};
+  for(const t of j.injuries||[]){const k=N[t.displayName];if(!k)continue;const g=(t.injuries||[]).filter(i=>/^(out|doubtful|questionable|day-to-day|injured reserve)$/i.test(i.status||'')).sort((a,b)=>a.date<b.date?1:-1).map(i=>[i.athlete?.displayName,/^(out|injured reserve)$/i.test(i.status)?'nie zagra':'niepewny']).filter(i=>i[0]);if(g.length)l.inj[k]=g.slice(0,12)}})}
 /* ---- historia kursow: zapis tylko przy zmianie ---- */
 function track(O,L){const live=new Set();for(const l of L)for(const x of l.fixtures){live.add(x.id);if(!ahead(x)||!x.odds||!Object.keys(x.odds).length)continue;const {1:a,X,2:b,O:o,U}=x.odds,v={1:a,X,2:b,O:o,U,T:x.line?.total},h=O[x.id]=O[x.id]||[];if(!h.length||JSON.stringify(h.at(-1)[1])!==JSON.stringify(v))h.push([Math.round(NOW/1000),v]);if(h.length>60)h.splice(1,h.length-60)}for(const k in O)if(!live.has(k))delete O[k];return O}
 /* ---- rozliczenia ---- */
@@ -79,7 +86,7 @@ function analysis(M,PL){const A={},SP={football:'Piłka nożna',nba:'NBA',nfl:'N
 (async()=>{
  const old=read('sports.json',{leagues:[]}),H=read('history.json',[]);
  const L=(await pool(LG,l=>league(l,old.leagues.find(o=>o.key===l.key)),3)).filter(Boolean);if(!L.length)throw new Error('ESPN nie odpowiada, dane zostaja bez zmian');
- const S={updated:new Date(NOW).toISOString(),sources:['ESPN (wyniki, statystyki)','DraftKings przez ESPN (kursy)'],leagues:L},_=await books(L),cs=await Q.run(L,old.leagues,read('quota.json',{}),NOW),M=T.all(S).filter(m=>ahead(m.x));
+ const S={updated:new Date(NOW).toISOString(),sources:['ESPN (wyniki, statystyki)','DraftKings przez ESPN (kursy)'],leagues:L},_=await books(L),__=await extras(L,old.leagues),cs=await Q.run(L,old.leagues,read('quota.json',{}),NOW),M=T.all(S).filter(m=>ahead(m.x));
  const PL=(await players(L.filter(l=>!l.stale))).sort((a,b)=>P.best(b).prob-P.best(a).prob);
  S.analysis=analysis(M,PL);S.cmp={on:cs.on,at:cs.at,left:cs.left,err:cs.err};
  if(M.some(m=>m.mk.some(o=>!(o.p>=0&&o.p<=1))))throw new Error('Bledna szansa w wynikach modelu');

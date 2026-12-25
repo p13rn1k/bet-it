@@ -1,6 +1,6 @@
 /* Zawodnicy NBA, NFL i NHL. Strona: window.Players, bot: require('./players.js').
-   p.mk = {statystyka: {line, o, u}}: linia i kursy bukmachera. Szansa = kurs po odjeciu marzy, bo w tescie wstecz byl dokladniejszy niz forma i srednie.
-   p.season = srednie, p.games = [data, rywal, ...wartosci w kolejnosci cols] od najnowszego: tylko do pokazania formy. */
+   p.mk = {statystyka: {line, o, u}}: linia i kursy bukmachera. Szansa = 80% kurs po odjeciu marzy (w tescie wstecz najdokladniejszy) + 20% srednie zawodnika.
+   p.season = srednie, p.games = [data, rywal, ...wartosci w kolejnosci cols] od najnowszego. */
 (function (root) {
   const phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
   const inv=p=>{let a=-5,b=5;for(let i=0;i<50;i++){const m=(a+b)/2;phi(m)<p?a=m:b=m}return a};
@@ -11,6 +11,8 @@
     let over=(1/m.o)/(1/m.o+1/m.u);
     /* inna linia niz u bukmachera: przesuwamy szanse o rozrzut wynikow zawodnika (przyblizenie) */
     if(own){const sd=Math.max(Math.sqrt(vals.reduce((s,v)=>s+(v-l10)**2,0)/Math.max(1,vals.length-1)),.6*Math.sqrt(Math.max(m.line,.5)));over=Math.min(.97,Math.max(.03,phi(inv(over)+(m.line-line)/sd)))}
+    /* srednie: sezon 50%, 10 meczow 30%, 5 meczow 20%; male liczby rozklad Poissona, duze normalny */
+    if(vals.length>=5){const mu=Math.max(.05,.5*season+.3*l10+.2*l5);let s;if(mu<8){let q=Math.exp(-mu),c=0,e=0;for(let k=0;k<=line;k++){if(k===line)e=q;else c+=q;q*=mu/(k+1)}s=(1-c-e)/(1-e)}else{const sd=Math.max(Math.sqrt(vals.reduce((z,v)=>z+(v-l10)**2,0)/(vals.length-1)),Math.sqrt(mu));s=phi((mu-line)/sd)}s=Math.min(.95,Math.max(.05,s));const a=over**.8*s**.2,b=(1-over)**.8*(1-s)**.2;over=a/(a+b)}
     const dir=over>=.5?'over':'under',prob=Math.max(over,1-over),odds=own?null:dir==='over'?m.o:m.u,score=Math.round(prob*100),hits=vals.filter(v=>v>line).length;
     return{stat,vals,season,l10,l5,line,src:own?'own':'book',prob,odds,min:1/prob,hits,n:vals.length,over:Math.round(over*100),dir,score,grade:score>=70?'A':score>=65?'B':score>=60?'C':'D',dirHits:dir==='over'?hits:vals.filter(v=>v<line).length,pick:prob>=MIN&&(own||odds>=MINO)}}
   function best(p,own){const r=p.cols.map(k=>rate(p,k,own&&own[k])).sort((a,b)=>b.pick-a.pick||b.prob-a.prob);return r[0]}

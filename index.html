@@ -458,7 +458,7 @@ ${row('Forma, 5 meczów',form(m.H),form(m.A))}${row(unit+' zdobyte',av(m.H,'g',0
 ${fb&&m.ex?row('Celne strzały',av(m.H,'s',0),av(m.A,'s',0))+row('Celne strzały rywali',av(m.H,'s',1),av(m.A,'s',1))+row('Rożne',av(m.H,'c',0),av(m.A,'c',0))+row('Rożne rywali',av(m.H,'c',1),av(m.A,'c',1))+row('Kartki',av(m.H,'k',0),av(m.A,'k',0)):''}</tbody></table>
 <p class="sm" style="margin:8px 0 0">Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} meczów ligowych. W to wygrana, R remis, P porażka, najnowszy po prawej.${q.t==='k'?' Żółta i czerwona kartka liczą się po 1, u bukmachera może być inaczej. Sędzia nie jest uwzględniony.':''}${m.b2?` ${esc(m.b2>0?m.hn:m.an)} gra dzień po dniu.`:''}</p>
 ${m.h2h.length?`<h3>Mecze bezpośrednie</h3><table class="cmp"><tbody>${m.h2h.slice(0,6).map(g=>`<tr><td>${esc(g[0].split('-').reverse().join('.'))}</td><td>${esc(g[1]?m.hn:m.an)} ${g[1]?g[2]+':'+g[3]:g[3]+':'+g[2]} ${esc(g[1]?m.an:m.hn)}</td></tr>`).join('')}</tbody></table>`:''}
-${inj?`<h3>Kontuzje</h3>${inj}<p class="sm">Wpływają na szansę przez kursy, model ze statystyk ich nie liczy.</p>`:fb?'<p class="sm">Źródło nie podaje kontuzji ani składów w piłce. Sprawdź je przed meczem.</p>':''}</div>`}
+${inj?`<h3>Kontuzje</h3>${inj}<p class="sm">${po!=null?'Wpływają na szansę przez kursy, statystyki ich nie liczą.':'Nie ma jeszcze kursów, więc ta szansa nie uwzględnia kontuzji.'}</p>`:fb?'<p class="sm">Źródło nie podaje kontuzji ani składów w piłce. Sprawdź je przed meczem.</p>':''}</div>`}
 $('sq').addEventListener('input',()=>{qs=null;look()});
 $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')$('sq').blur()});
 $('sr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();

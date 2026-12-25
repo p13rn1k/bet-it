@@ -1,0 +1,30 @@
+name: Bot i strona
+on:
+  schedule:
+    - cron: '23 5,10,14,16,19,22 * * *' # UTC; zima w Polsce: 6:23, 11:23, 15:23, 17:23, 20:23, 23:23
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: bot, cancel-in-progress: false}
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node bot.js
+      - name: Zapisz dane
+        run: |
+          git config user.name "typy-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sports.json players.json history.json
+          git diff --cached --quiet || (git commit -m "Dane bota" && git pull --rebase && git push)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: .}
+      - id: d
+        uses: actions/deploy-pages@v4

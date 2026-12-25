@@ -1,0 +1,19 @@
+/* Zawodnicy NBA, NFL i NHL. Strona: window.Players, bot: require('./players.js').
+   p.mk = {statystyka: {line, o, u}}: linia i kursy bukmachera. Szansa = kurs po odjeciu marzy, bo w tescie wstecz byl dokladniejszy niz forma i srednie.
+   p.season = srednie, p.games = [data, rywal, ...wartosci w kolejnosci cols] od najnowszego: tylko do pokazania formy. */
+(function (root) {
+  const phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+  const inv=p=>{let a=-5,b=5;for(let i=0;i<50;i++){const m=(a+b)/2;phi(m)<p?a=m:b=m}return a};
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  /* typ: szansa co najmniej 60% i kurs co najmniej 1,25 (regula sprawdzona testem wstecz) */
+  const MIN=.6,MINO=1.25;
+  function rate(p,stat,ownLine){const i=p.cols.indexOf(stat)+2,vals=p.games.map(g=>g[i]),season=p.season[stat]||0,m=p.mk[stat],l10=mean(vals),l5=mean(vals.slice(0,5)),own=ownLine!=null&&ownLine!==m.line,line=own?ownLine:m.line;
+    let over=(1/m.o)/(1/m.o+1/m.u);
+    /* inna linia niz u bukmachera: przesuwamy szanse o rozrzut wynikow zawodnika (przyblizenie) */
+    if(own){const sd=Math.max(Math.sqrt(vals.reduce((s,v)=>s+(v-l10)**2,0)/Math.max(1,vals.length-1)),.6*Math.sqrt(Math.max(m.line,.5)));over=Math.min(.97,Math.max(.03,phi(inv(over)+(m.line-line)/sd)))}
+    const dir=over>=.5?'over':'under',prob=Math.max(over,1-over),odds=own?null:dir==='over'?m.o:m.u,score=Math.round(prob*100),hits=vals.filter(v=>v>line).length;
+    return{stat,vals,season,l10,l5,line,src:own?'own':'book',prob,odds,min:1/prob,hits,n:vals.length,over:Math.round(over*100),dir,score,grade:score>=70?'A':score>=65?'B':score>=60?'C':'D',dirHits:dir==='over'?hits:vals.filter(v=>v<line).length,pick:prob>=MIN&&(own||odds>=MINO)}}
+  function best(p,own){const r=p.cols.map(k=>rate(p,k,own&&own[k])).sort((a,b)=>b.pick-a.pick||b.prob-a.prob);return r[0]}
+  const api={rate,best};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Players=api;
+})(typeof window!=='undefined'?window:globalThis);

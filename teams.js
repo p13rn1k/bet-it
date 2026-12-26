@@ -75,15 +75,27 @@
   const label=(k,m)=>({'1':'wygra '+m.hn,'2':'wygra '+m.an,X:'remis','1X':m.hn+' nie przegra',X2:m.an+' nie przegra',O:'powyżej '+num(m.total)+' '+m.unit,U:'poniżej '+num(m.total)+' '+m.unit,B:'obie strzelą',N:'nie obie strzelą',SH:m.hn+' '+hc(m.spread),SA:m.an+' '+hc(-m.spread)})[k];
   const hc=v=>(v>0?'+':v<0?'−':'')+(v==null?'':num(Math.abs(v)));
   const grade=v=>{const p=Math.round(v*100);return p>=80?'A':p>=75?'B':p>=65?'C':'D'};
+  /* Pilka: z kazdej grupy (wygrana, nie przegra, gole, BTTS, gole druzyny, rozne, kartki) typ, ktorego szansa najbardziej przewyzsza srednia ligi.
+     Sama najwyzsza szansa prawie zawsze wskazywala "nie przegra", bo ten typ wchodzi czesto w kazdym meczu. */
+  const LO=.62,HI=.82,QS=[];for(const d of['o','u']){for(const l of[1.5,2.5,3.5])QS.push(['G',{t:'g',s:'t',d,l}]);for(const s of['h','a']){for(const l of[.5,1.5,2.5])QS.push(['T',{t:'g',s,d,l}]);for(const l of[3.5,4.5,5.5])QS.push(['C',{t:'c',s,d,l}])}for(const l of[8.5,9.5,10.5])QS.push(['C',{t:'c',s:'t',d,l}]);for(const l of[2.5,3.5,4.5,5.5])QS.push(['K',{t:'k',s:'t',d,l}])}
+  const CAT={1:'W',2:'W','1X':'D',X2:'D',B:'B',N:'B',O:'G',U:'G'},qk=q=>[q.t,q.s,q.d,q.l].join('_');
+  const won=(r,q)=>{const h=r.hs,a=r.as;if(q.t==='1')return h>a;if(q.t==='2')return h<a;if(q.t==='1X')return h>=a;if(q.t==='X2')return h<=a;if(q.t==='B')return h>0&&a>0;if(q.t==='N')return!(h>0&&a>0);const v=q.t==='g'?[h,a]:r[q.t];if(!v)return null;const x=q.s==='h'?v[0]:q.s==='a'?v[1]:v[0]+v[1];return q.d==='o'?x>q.l:x<q.l};
+  function baseOf(F,q){const k=q.d?qk(q):q.t;F.bs=F.bs||{};if(F.bs[k]==null){let n=0,s=0;for(const r of F.R){const w=won(r,q);if(w!=null){n++;s+=w}}F.bs[k]=(s+10*.5)/(n+10)}return F.bs[k]}
+  function cands(m,F,eff){const best={},add=(c,o,q)=>{if(!(o.p>=LO&&o.p<=HI)||(eff(o)&&eff(o)<MINO))return;o.cat=c;o.base=baseOf(F,q);o.lift=o.p-o.base;if(o.lift>0&&(!best[c]||o.lift>best[c].lift))best[c]=o};
+    for(const o of m.mk){const c=CAT[o.k];if(c)add(c,o,o.k==='O'||o.k==='U'?{t:'g',s:'t',d:o.k.toLowerCase(),l:m.total}:{t:o.k})}
+    for(const[c,q]of QS){if(q.t!=='g'&&!m.ex||(q.t==='g'&&q.s==='t'&&q.l===m.total))continue;const p=bet(m,q);if(p!=null)add(c,{k:qk(q),q,p,min:1/p,odds:null,edge:null,label:betLabel(m,q),grade:grade(p)},q)}
+    return Object.values(best).sort((a,b)=>b.lift-a.lift)}
   /* Pelna karta meczu */
   function match(L,F,x){const R=L.results.map(parse),q=probs(L,F,{...x,line:{...(x.line||{})}}),m={x,key:L.key,sport:L.sport,league:L.name,hn:L.teams[x.home]||x.home,an:L.teams[x.away]||x.away,unit:{nfl:'pkt',nba:'pkt'}[L.sport]||'gola',...q};
     m.H=last(R,x.home,10);m.A=last(R,x.away,10);for(const g of[...m.H,...m.A])g.n=L.teams[g.o]||g.o;const od=x.odds||{};m.inj=[L.inj?.[x.home]||[],L.inj?.[x.away]||[]];m.h2h=x.h2h||(L.sport==='football'?[]:R.filter(r=>(r.h===x.home&&r.a===x.away)||(r.h===x.away&&r.a===x.home)).reverse().map(r=>r.h===x.home?[r.d,1,r.hs,r.as]:[r.d,0,r.as,r.hs]));
     m.mk=Object.keys(q.p).map(k=>{const p=q.p[k],o=od[k]||null;return{k,p,min:1/p,odds:o,edge:o?p*o-1:null,label:label(k,m),grade:grade(p)}});
     /* podwojna szansa: kurs wyliczony z dwoch pojedynczych, nie znaleziony u bukmachera */
     const dc=(a,b)=>od[a]&&od[b]?1/(1/od[a]+1/od[b]):null,eff=o=>o.k==='1X'?dc('1','X'):o.k==='X2'?dc('X','2'):o.odds;
-    m.pick=m.mk.filter(o=>PICK[L.sport].includes(o.k)&&o.p>=MINP[L.sport]&&eff(o)>=MINO).sort((a,b)=>b.p-a.p)[0]||null;
+    if(L.sport==='football'){m.cand=cands(m,F,eff);m.pick=m.cand[0]||null;for(const c of m.cand)if(!m.mk.includes(c))m.mk.push(c)}
+    else m.pick=m.mk.filter(o=>PICK[L.sport].includes(o.k)&&o.p>=MINP[L.sport]&&eff(o)>=MINO).sort((a,b)=>b.p-a.p)[0]||null;
     if(m.pick)m.why=why(m,m.pick.k);return m}
-  function why(m,k){const H=m.H,A=m.A,c=(l,f)=>l.filter(f).length,av=(l,f)=>num(l.reduce((s,g)=>s+f(g),0)/l.length),T=m.total,u=m.unit,W=l=>c(l,g=>g.w==='W')+' z '+l.length;
+  function why(m,k){const O=m.pick;if(O.q||CAT[k]==='B'){const q=O.q||{t:k},c=(l,h)=>{const v=l.map(g=>hit(g,q,q.s==='t'||(q.s==='h')===h)).filter(x=>x!=null);return v.filter(Boolean).length+' z '+v.length};return`W ostatnich meczach wchodziło: ${m.hn} ${c(m.H,true)}, ${m.an} ${c(m.A,false)}. W całej lidze wchodzi w ${Math.round(O.base*100)}% meczów, tu szansa to ${Math.round(O.p*100)}%.`}
+    const H=m.H,A=m.A,c=(l,f)=>l.filter(f).length,av=(l,f)=>num(l.reduce((s,g)=>s+f(g),0)/l.length),T=m.total,u=m.unit,W=l=>c(l,g=>g.w==='W')+' z '+l.length;
     if(k==='1X'||k==='X2'){const t=k==='1X'?[m.hn,H]:[m.an,A];return`${t[0]} bez porażki w ${c(t[1],g=>g.w!=='P')} z ${t[1].length} ostatnich meczów.`}
     if(k==='1'||k==='2')return`Wygrane w ostatnich meczach: ${m.hn} ${W(H)}, ${m.an} ${W(A)}. Średnio ${m.hn} ${av(H,g=>g.f)}:${av(H,g=>g.g)}, ${m.an} ${av(A,g=>g.f)}:${av(A,g=>g.g)}.`;
     if(k==='O'||k==='U'){const f=g=>k==='O'?g.t>T:g.t<T,s=(k==='O'?'powyżej ':'poniżej ')+num(T);return`Mecze ${s} ${u}: ${m.hn} ${c(H,f)} z ${H.length}, ${m.an} ${c(A,f)} z ${A.length}. Prognoza modelu: ${num(m.eh+m.ea+(m.sport==='nhl'?.2:0))}.`}
@@ -92,7 +104,10 @@
   /* later = mecze za 2-10 dni, tylko do wyszukiwarki */
   const FC=new WeakMap();
   function all(S,later){const o=[];for(const L of S.leagues){const X=(later?L.later:L.fixtures)||[];if(!X.length||L.results.length<20)continue;let F=FC.get(L);if(!F)FC.set(L,F=fit(L));for(const x of X)o.push(match(L,F,x))}return o}
-  const top=(M,n)=>M.filter(m=>m.pick).sort((a,b)=>b.pick.p-a.pick.p).slice(0,n);
-  const api={bet,hit,betLabel,fair,parse,fit,probs,match,all,top,hc};
+  /* najlepsze typy; w pilce najwyzej 1/3 z jednej grupy, zeby nie powtarzac ciagle tego samego */
+  const top=(M,n)=>{const S=M.filter(m=>m.pick).sort((a,b)=>b.pick.p-a.pick.p),c={},o=[];for(const m of S){const k=m.pick.cat;if(o.length<n&&(!k||(c[k]||0)<Math.ceil(n/3))){c[k]=(c[k]||0)+1;o.push(m)}}return o};
+  /* mniej oczywiste typy: gole druzyny, BTTS, rozne i kartki, najwyzej 2 z grupy i 1 z meczu */
+  function side(M,n){const c={},u=new Set(),o=[];for(const z of M.flatMap(m=>(m.cand||[]).filter(p=>'TBCK'.includes(p.cat)&&p!==m.pick).map(p=>({m,p}))).sort((a,b)=>b.p.lift-a.p.lift)){if(o.length>=n||u.has(z.m)||(c[z.p.cat]||0)>=2)continue;c[z.p.cat]=(c[z.p.cat]||0)+1;u.add(z.m);o.push(z)}return o}
+  const api={side,won,bet,hit,betLabel,fair,parse,fit,probs,match,all,top,hc};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Teams=api;
 })(typeof window!=='undefined'?window:globalThis);

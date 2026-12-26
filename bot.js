@@ -75,6 +75,7 @@ function track(O,L){const live=new Set();for(const l of L)for(const x of l.fixtu
 const lkey=x=>x.key||x.psport,ldir=x=>DIR[x.sport||x.psport];
 async function settle(H){const W=H.filter(x=>!x.result&&x.eid&&Date.parse(x.tip)<NOW-90*6e4),ids=[...new Map(W.map(x=>[x.eid,x])).values()];
  await pool(ids,async q=>{const s=await get(`${SITE}${ldir(q)}${lkey(q)}/summary?event=${q.eid}`);if(!s)return;const r=V.fromSummary(s,q.sport||q.psport);if(!r)return;
+  if(r.s==='final'&&W.some(x=>x.eid===q.eid&&x.q?.t==='k')){const d=new Date(q.tip).toLocaleDateString('sv-SE',{timeZone:'America/New_York'}).replace(/-/g,''),j=await get(`${SITE}${ldir(q)}${lkey(q)}/scoreboard?dates=${d}&limit=300`),e=(j?.events||[]).find(e=>e.id===q.eid);if(e)r.x=V.fromEvent(e,'football').x}
   for(const x of W.filter(x=>x.eid===q.eid)){if(r.s==='off'||(NOW-Date.parse(x.tip)>4*DAY&&r.s!=='final')){x.result='void';x.actual=null;continue}if(r.s!=='final')continue;const w=V.settle(x,r);if(w){x.result=w;x.actual=V.actual(x,r)}}},5)}
 /* ---- opis dnia, zlozony z liczb ---- */
 const pc=p=>Math.round(p*100),num=(v,d=2)=>v.toFixed(d).replace('.',','),many=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
@@ -92,7 +93,7 @@ function analysis(M,PL){const A={},SP={football:'Piłka nożna',nba:'NBA',nfl:'N
  if(M.some(m=>m.mk.some(o=>!(o.p>=0&&o.p<=1))))throw new Error('Bledna szansa w wynikach modelu');
  await settle(H);
  const has=(e,n)=>H.some(x=>x.eid===e&&x.name===n);
- for(const k of ['football','nba','nfl','nhl']){for(const m of T.top(M.filter(m=>m.sport===k),5)){const n=m.hn+' – '+m.an,o=m.pick;if(has(m.x.id,n))continue;H.push({slate:wday(m.x.tip),eid:m.x.id,sport:k,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:n,stat:o.k,label:o.label[0].toUpperCase()+o.label.slice(1),line:o.k==='O'||o.k==='U'?m.total:null,score:pc(o.p),odds:o.odds||null,result:null,actual:null})}
+ for(const k of ['football','nba','nfl','nhl']){for(const m of T.top(M.filter(m=>m.sport===k),5)){const n=m.hn+' – '+m.an,o=m.pick;if(has(m.x.id,n))continue;H.push({slate:wday(m.x.tip),eid:m.x.id,sport:k,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:n,stat:o.q?o.q.t:o.k,...(o.q?{q:o.q}:{}),label:o.label[0].toUpperCase()+o.label.slice(1),line:o.q?o.q.l:o.k==='O'||o.k==='U'?m.total:null,score:pc(o.p),odds:o.odds||null,result:null,actual:null})}
   for(const p of PL.filter(p=>p.sport===k).slice(0,5)){const b=P.best(p);if(has(p.eid,p.name))continue;H.push({slate:wday(p.tip),eid:p.eid,psport:k,league:k.toUpperCase(),name:p.name,espn:p.espn,stat:b.stat,dir:b.dir,line:b.line,score:b.score,odds:b.odds,tip:p.tip,result:null,actual:null})}}
  write('quota.json',cs);write('odds.json',track(read('odds.json',{}),L));write('sports.json',S);write('players.json',{updated:S.updated,players:PL});write('history.json',H.slice(-3000));
  console.log(cs.on?`The Odds API: dzis ${cs.used}, zostalo ${cs.left}${cs.err?', blad '+cs.err:''}`:'The Odds API: brak klucza ODDS_API_KEY');

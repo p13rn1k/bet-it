@@ -7,13 +7,15 @@
   function clock(st,sp){const t=st.type,d=t.shortDetail||'',n=st.period||0;if(t.state!=='in')return'';
     if(sp==='football')return/half/i.test(d)&&/HT|Half/i.test(d)?'przerwa':(st.displayClock||'')+' min';
     if(/half/i.test(t.name))return'przerwa';const u=sp==='nhl'?'tercja':'kwarta',max=sp==='nhl'?3:4;return n>max?'dogrywka':`${n}. ${u}${st.displayClock&&st.displayClock!=='0.0'&&st.displayClock!=='0:00'?', zostało '+st.displayClock:', koniec'}`}
-  /* pilka: rozne, kartki (zolta i czerwona po 1), strzaly celne [gospodarz, gosc] */
+  /* pilka: rozne, kartki zawodnikow (zolta i czerwona po 1, bez trenerow i lawki), strzaly celne [gospodarz, gosc] */
   function extra(c){const T=['home','away'].map(w=>c.competitors.find(x=>x.homeAway===w)),v=n=>T.map(t=>{const s=t.statistics?.find(s=>s.name===n);return s?+s.displayValue:null}),s=v('shotsOnTarget'),k=v('wonCorners'),a=v('totalShots');if([...s,...k,...a].some(x=>x==null||isNaN(x))||a[0]+a[1]===0)return null;
-    return{c:k,k:T.map(t=>(c.details||[]).filter(d=>(d.yellowCard||d.redCard)&&d.team?.id===t.team.id).length),s}}
+    return{c:k,k:T.map(t=>(c.details||[]).filter(d=>(d.yellowCard||d.redCard)&&d.athletesInvolved?.length&&d.team?.id===t.team.id).length),s}}
   function rec(c,st,sp){const s=w=>c.competitors.find(x=>x.homeAway===w),h=s('home'),a=s('away'),t=st.type,nm=x=>sp==='football'?x.team.shortDisplayName:x.team.abbreviation;
     return{s:/POSTPONED|CANCELED|ABANDONED|FORFEIT/.test(t.name)?'off':t.completed?'final':t.state==='in'?'live':'pre',h:nm(h),a:nm(a),hs:+h.score||0,as:+a.score||0,clock:clock(st,sp),...(sp==='football'?{x:extra(c)}:{})}}
   const fromEvent=(e,sp)=>rec(e.competitions[0],e.status,sp);
   function fromSummary(j,sp){const c=j.header?.competitions?.[0];if(!c?.status?.type)return null;const r=rec(c,c.status,sp);
+    /* pilka: statystyki sa tu w innym miejscu niz na tablicy wynikow; kartek nie bierzemy, bo sa liczone inaczej */
+    if(sp==='football'&&!r.x&&j.boxscore?.teams){const Q=['home','away'].map(w=>{const t=c.competitors.find(x=>x.homeAway===w),s=j.boxscore.teams.find(b=>b.team.id===t.team.id)?.statistics||[];return n=>{const v=s.find(q=>q.name===n)?.displayValue;return v==null?NaN:+v}}),x={c:Q.map(v=>v('wonCorners')),s:Q.map(v=>v('shotsOnTarget'))};if(Object.values(x).flat().every(n=>n>=0))r.x=x}
     if(BOX[sp]&&j.boxscore?.players){r.box={};for(const t of j.boxscore.players)for(const g of t.statistics||[]){if(sp==='nfl'&&!NFLC[g.name])continue;const K=g.keys||[];
       for(const q of g.athletes||[]){if(!q.stats?.length)continue;/* minuty 0 = nie zagral */const mi=K.indexOf('minutes');if(mi>=0&&!(parseFloat(q.stats[mi])>0))continue;const o=r.box[q.athlete.id]=r.box[q.athlete.id]||{};K.forEach((k,i)=>{const n=BOX[sp][k];if(n)o[n]=parseFloat(q.stats[i])||0});if(sp==='nhl'&&o.G!=null)o.P=o.G+(o.A||0)}}
       if(sp==='nfl')for(const o of Object.values(r.box))for(const k of Object.values(BOX.nfl))o[k]=o[k]||0}

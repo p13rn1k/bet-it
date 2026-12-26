@@ -27,7 +27,7 @@
   const line=(m,t,s)=>{if(t!=='g'||m.sport==='football')return LINE[s==='t'?'t':'h'][t];const v=s==='h'?m.eh:s==='a'?m.ea:m.total??m.eh+m.ea;return Math.floor(v)+.5};
   const types=m=>m.sport==='football'?['1','X','2','1X','X2','g','B','N',...(m.ex?['c','k','s']:[])]:m.sport==='nhl'?['1','2','g','B','N']:['1','2','g'];
   /* uzupelnia brakujace czesci typu dla danego meczu; null = tego typu nie ma w tej dyscyplinie */
-  function full(m,q,side){let t=q.t||(m.pick?(m.pick.k==='O'||m.pick.k==='U'?'g':m.pick.k):m.z.mix.p[1]>=m.z.mix.p[2]?'1':'2');if(t==='W')t=side==='a'?'2':side==='h'?'1':m.z.mix.p[1]>=m.z.mix.p[2]?'1':'2';if(t==='DC')t=side==='a'?'X2':side==='h'?'1X':m.z.mix.p[1]>=m.z.mix.p[2]?'1X':'X2';if(!types(m).includes(t))return null;if(!'gcks'.includes(t))return{t};const s=q.s||'t';return{t,s,d:q.d||(m.pick?.k==='U'&&!q.t?'u':'o'),l:q.l??line(m,t,s)}}
+  function full(m,q,side){if(!q.t&&m.pick?.q)return{...m.pick.q};let t=q.t||(m.pick?(m.pick.k==='O'||m.pick.k==='U'?'g':m.pick.k):m.z.mix.p[1]>=m.z.mix.p[2]?'1':'2');if(t==='W')t=side==='a'?'2':side==='h'?'1':m.z.mix.p[1]>=m.z.mix.p[2]?'1':'2';if(t==='DC')t=side==='a'?'X2':side==='h'?'1X':m.z.mix.p[1]>=m.z.mix.p[2]?'1X':'X2';if(!types(m).includes(t))return null;if(!'gcks'.includes(t))return{t};const s=q.s||'t';return{t,s,d:q.d||(m.pick?.k==='U'&&!q.t?'u':'o'),l:q.l??line(m,t,s)}}
   /* wynik: {q, hits:[{m,q,p}], none} */
   function find(text,M){const P=parse(text),W=M.map(m=>({m,h:wordsOf(m.hn,m.x.full?.[0]||'',m.x.home),a:wordsOf(m.an,m.x.full?.[1]||'',m.x.away),l:wordsOf(m.league,m.sport==='football'?'pilka nozna football':m.sport)}));let tk=P.tk,L=W;
     /* nazwy lig zawezaja liste, o ile slowo nie pasuje lepiej do druzyny */

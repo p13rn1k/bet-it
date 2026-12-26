@@ -226,13 +226,14 @@ nav a[aria-current] svg{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
 <li>Statystyki w piłce: gole, strzały celne, siła ataku i obrony, własne boisko, forma i mecze bezpośrednie. W NBA i NHL także gra dzień po dniu. U zawodników średnie z sezonu, 10 i 5 meczów ważą 20%.</li>
 <li>Same statystyki są w teście słabsze od kursów, dlatego kursy ważą więcej. Kontuzje i składy wpływają na szansę tylko przez kursy.</li>
 <li>Rożne, kartki i celne strzały nie mają kursów w źródle, więc ich szansa jest tylko ze statystyk. Tak samo mecze, na które nie ma jeszcze kursów.</li>
-<li>Typ meczu: szansa co najmniej 70% w piłce i 65% w NBA, NFL i NHL, kurs co najmniej 1,20. Typ na zawodnika: co najmniej 60% i kurs 1,25.</li>
+<li>Piłka: typ, którego szansa (62–82%) najbardziej przewyższa średnią ligi: wygrana, gole, BTTS, gole drużyny, rożne, kartki albo „nie przegra”. Na liście najwyżej jedna trzecia z jednej grupy.</li>
+<li>NBA, NFL i NHL: szansa co najmniej 65%, kurs co najmniej 1,20. Typ na zawodnika: co najmniej 60% i kurs 1,25.</li>
 <li>Kursy pochodzą z DraftKings. Porównaj je ze swoim bukmacherem. „Opłaca się od” to 100 podzielone przez szansę.</li>
 <li>„Nie przegra” to wygrana lub remis (1X albo X2).</li>
 </ul>
 <h2>Test na dawnych meczach</h2>
 <ul>
-<li>Piłka, 8 lig, od 2023 roku: 75% trafionych z 3413 typów, liczone obecną metodą (kursy i statystyki). Gdy model dawał na gole 65%, wchodziło 65–66%, a gdy 75%, wchodziło 75–76%.</li>
+<li>Piłka, 8 lig, od 2023 roku: 76% trafionych z 2366 typów (5 najlepszych z każdego dnia), liczone obecną metodą. Kursów na rożne, kartki i gole drużyny nie było, więc zysku tych typów nie sprawdzono. Gdy model dawał na gole 65%, wchodziło 65–66%, a gdy 75%, wchodziło 75–76%.</li>
 <li>Starsza wersja, z samych kursów, zwycięzcy w tym sezonie: NBA 75% z 228, NHL 71% z 97. NFL od 2019 roku: 76% z 1086.</li>
 <li>Też z samych kursów, zawodnicy w tym sezonie, najlepsi z każdego dnia: NBA 67% z 915, NHL 77% z 750. Zawodników NFL nie dało się sprawdzić.</li>
 <li>Test używał ostatnich kursów przed meczem, a bot typuje wcześniej, więc na żywo może być trochę gorzej.</li>
@@ -294,7 +295,7 @@ function body(p){const o=own[p.name]||{},s=sel[p.name]||(sel[p.name]=X.best(p,o)
 let pf='nba',B=[],cur=null,mc=null,mk=null,M=[],S=null,mf='',flt='',tt,late=false;
 const id=(p,k)=>[ldate(p.tip),p.espn,k].join('_'), num=v=>{const n=parseFloat(String(v).replace(',','.'));return n>1&&n<1000?n:null};
 /* typ na mecz w postaci zapisywanej na kuponie */
-const pack=(m,k,n,odds)=>{const o=m.mk.find(x=>x.k===k);return{id:mid(m,k),eid:m.x.id,k:n,slate:ldate(m.x.tip),sport:m.sport,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:m.hn+' – '+m.an,stat:k,label:cap(o.label),dir:'over',line:k==='O'||k==='U'?m.total:k==='SH'?m.spread:k==='SA'?-m.spread:null,score:pc(o.p),odds:odds||null,result:null,actual:null}};
+const pack=(m,k,n,odds)=>{const o=m.mk.find(x=>x.k===k);return{id:mid(m,k),eid:m.x.id,k:n,slate:ldate(m.x.tip),sport:m.sport,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:m.hn+' – '+m.an,stat:o.q?o.q.t:k,...(o.q?{q:o.q}:{}),label:cap(o.label),dir:(o.q?o.q.d==='u':k==='U')?'under':'over',line:o.q?o.q.l:k==='O'||k==='U'?m.total:k==='SH'?m.spread:k==='SA'?-m.spread:null,score:pc(o.p),odds:odds||null,result:null,actual:null}};
 const toast=t=>{($('dlg').open?$('dlg'):document.body).append($('toast'));$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2600)};
 /* Moje typy: pamiec tej przegladarki */
 const LS='moje-typy', loc=()=>{try{return JSON.parse(localStorage.getItem(LS))||[]}catch(e){return[]}};
@@ -456,7 +457,7 @@ ${dial(pc(p),pq(p)+'<small>%</small>',qcls(p))}<div class="rk"><b>${esc(cap(Team
 ${row('Prognoza: '+(QN[q.t]&&q.t!=='g'?QN[q.t]:unit).toLowerCase(),f(pr[0]),f(pr[1]))}${G||q.t==='B'||q.t==='N'?row('Ten typ wszedł ostatnio',own(m.H,true),own(m.A,false)):row('Wygrane ostatnio',m.H.filter(g=>g.w==='W').length+' z '+m.H.length,m.A.filter(g=>g.w==='W').length+' z '+m.A.length)}
 ${row('Forma, 5 meczów',form(m.H),form(m.A))}${row(unit+' zdobyte',av(m.H,'g',0),av(m.A,'g',0))}${row(unit+' stracone',av(m.H,'g',1),av(m.A,'g',1))}
 ${fb&&m.ex?row('Celne strzały',av(m.H,'s',0),av(m.A,'s',0))+row('Celne strzały rywali',av(m.H,'s',1),av(m.A,'s',1))+row('Rożne',av(m.H,'c',0),av(m.A,'c',0))+row('Rożne rywali',av(m.H,'c',1),av(m.A,'c',1))+row('Kartki',av(m.H,'k',0),av(m.A,'k',0)):''}</tbody></table>
-<p class="sm" style="margin:8px 0 0">Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} meczów ligowych. W to wygrana, R remis, P porażka, najnowszy po prawej.${q.t==='k'?' Żółta i czerwona kartka liczą się po 1, u bukmachera może być inaczej. Sędzia nie jest uwzględniony.':''}${m.b2?` ${esc(m.b2>0?m.hn:m.an)} gra dzień po dniu.`:''}</p>
+<p class="sm" style="margin:8px 0 0">Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} meczów ligowych. W to wygrana, R remis, P porażka, najnowszy po prawej.${q.t==='k'?' Żółta i czerwona kartka liczą się po 1, bez kartek dla trenerów. U bukmachera może być inaczej. Sędzia nie jest uwzględniony.':''}${m.b2?` ${esc(m.b2>0?m.hn:m.an)} gra dzień po dniu.`:''}</p>
 ${m.h2h.length?`<h3>Mecze bezpośrednie</h3><table class="cmp"><tbody>${m.h2h.slice(0,6).map(g=>`<tr><td>${esc(g[0].split('-').reverse().join('.'))}</td><td>${esc(g[1]?m.hn:m.an)} ${g[1]?g[2]+':'+g[3]:g[3]+':'+g[2]} ${esc(g[1]?m.an:m.hn)}</td></tr>`).join('')}</tbody></table>`:''}
 ${inj?`<h3>Kontuzje</h3>${inj}<p class="sm">${po!=null?'Wpływają na szansę przez kursy, statystyki ich nie liczą.':'Nie ma jeszcze kursów, więc ta szansa nie uwzględnia kontuzji.'}</p>`:fb?'<p class="sm">Źródło nie podaje kontuzji ani składów w piłce. Sprawdź je przed meczem.</p>':''}</div>`}
 $('sq').addEventListener('input',()=>{qs=null;look()});
@@ -474,6 +475,8 @@ function mhead(m){const o=m.pick;return tb(m.sport,m.x.tip)+`<div><div class="nm
 /* pasek szans: gospodarz, (remis), gosc */
 function split(m){const q=k=>m.mk.find(o=>o.k===k)?.p||0,L=[[q('1'),m.hn],...(q('X')?[[q('X'),'remis']]:[]),[q('2'),m.an]];return `<div class="sp" aria-label="Szanse na wygraną">${L.map(([p])=>`<div style="flex:${p}">${pc(p)}%</div>`).join('')}</div>`}
 const mcard=m=>`<button class="p" data-m="${M.indexOf(m)}"><div class="hd">${mhead(m)}</div>${m.pick?pb(pc(m.pick.p),'up'):''}</button>`;
+/* mniej oczywiste typy: tam, gdzie mecz najbardziej odstaje od sredniej ligi */
+const scard=({m,p})=>`<button class="p" data-m="${M.indexOf(m)}" data-mk="${esc(p.k)}"><div class="hd">${tb(m.sport,m.x.tip)}<div><div class="nm">${esc(m.hn)} – ${esc(m.an)}</div><div class="pk up">${esc(cap(p.label))}</div><div class="sm">W tej lidze wchodzi średnio w ${pc(p.base)}% meczów</div></div><div class="sc">${pc(p.p)}<i>%</i></div></div>${pb(pc(p.p),'up')}</button>`;
 const byT=(x,y)=>new Date(x.tip)-new Date(y.tip), up=p=>new Date(p.tip)>Date.now();
 const pls=(R,k)=>{const l=R.filter(p=>p.sport===k&&up(p)).slice(0,3).sort(byT);return l.length?`<h3>Zawodnicy ${SP[k]}</h3>`+l.map(card).join(''):''};
 const an=(t,x)=>x?`<details class="an"><summary>${t}</summary><p>${esc(x)}</p></details>`:'';
@@ -484,13 +487,13 @@ function home(R){const a=S&&S.analysis||{},nb=R.filter(up),ks=Object.keys(SP).fi
   ...Object.keys(SP).flatMap(k=>nb.filter(p=>p.sport===k).slice(0,2)).map(p=>{const b=X.best(p,own[p.name]);return{t:p.tip,h:hcard(`data-n="${esc(p.name)}"`,p.sport,p.tip,b.score+'<small>%</small>',esc(p.name),pline(b),b.dir==='over'?'up':'down',`${pside(p)}${b.odds?', kurs '+f(b.odds,2):''}, trafione ${b.dirHits} z ${b.n}`)}})].sort((x,y)=>new Date(x.t)-new Date(y.t)).slice(0,8).map(x=>x.h).join('');
  $('ana').innerHTML=an('Ogólna analiza dnia',a.all);
  const sec=(k,t,c,at)=>({at:at||'9',h:`<div class="sh"><div class="sb art a-${k}"><h2>${t}</h2></div>${an('Analiza: '+t,a[k])}${c}</div>`});
- $('top').innerHTML=[...ks.map(k=>{const t=tp[k],P=R.filter(p=>p.sport===k&&up(p)).slice(0,3).sort(byT);return sec(k,SP[k],(t.map(mcard).join('')||'<div class="empty">Brak polecanych typów w najbliższych meczach.</div>')+pls(R,k),[...t.map(m=>m.x.tip),...P.map(p=>p.tip)].sort()[0])}),
+ $('top').innerHTML=[...ks.map(k=>{const t=tp[k],P=R.filter(p=>p.sport===k&&up(p)).slice(0,3).sort(byT);return sec(k,SP[k],(t.map(mcard).join('')||'<div class="empty">Brak polecanych typów w najbliższych meczach.</div>')+(k==='football'?(l=>l.length?`<h3>Mniej oczywiste</h3><p class="sm" style="margin:0 0 10px">Gole drużyny, BTTS, rożne i kartki, w których statystyki najmocniej odstają od średniej ligi.</p>`+l.map(scard).join(''):'')(Teams.side(M.filter(m=>m.sport==='football'&&live(m)&&!t.includes(m)),5)):'')+pls(R,k),[...t.map(m=>m.x.tip),...P.map(p=>p.tip)].sort()[0])}),
   ].sort((x,y)=>x.at<y.at?-1:x.at>y.at?1:0).map(x=>x.h).join('');
  $('mch').innerHTML=['',...Object.keys(SP).filter(k=>M.some(m=>m.sport===k))].map(k=>`<button data-k="${k}" aria-pressed="${k===mf}">${k?SP[k]:'Wszystkie'}</button>`).join('');
  gone();$('mlist').innerHTML=M.filter(m=>(!mf||m.sport===mf)&&live(m)).sort((x,y)=>x.x.tip<y.x.tip?-1:x.x.tip>y.x.tip?1:0).map((m,i,l)=>(i&&ldate(l[i-1].x.tip)===ldate(m.x.tip)?'':`<h2>${esc(cap(day(ldate(m.x.tip),{weekday:'long',day:'numeric',month:'long'})))}</h2>`)+mcard(m)).join('')||'<div class="empty">Brak nadchodzących meczów. Bot odświeża listę co godzinę.</div>'}
 function form(n,l,sp){return `<div class="fr"><h3>${esc(n)}: ostatnie ${l.length}</h3><div class="fg">${[...l].reverse().map(g=>`<div class="${g.w}"><b>${g.f}:${g.g}${g.ot?'*':''}</b><span>${g.home?'':'@ '}${esc(g.o)}</span></div>`).join('')}</div></div>`}
 function mbody(m){const o=m.mk.find(x=>x.k===mk),av=(l,k)=>l.length?f(l.reduce((s,g)=>s+g[k],0)/l.length):'–',big=o.edge!=null&&o.edge>.12;
- return `<div class="main">${dial(pc(o.p),pc(o.p)+'<small>%</small>',o.p>=.55?'up':o.p>=.4?'mid':'down')}<div class="rk"><b>${esc(cap(o.label))}</b><span class="dim">${m.pick&&m.pick.k===o.k?'Polecany typ':'Szansa'}${m.z.odds?' z kursów i statystyk':' ze statystyk'}, ocena ${o.grade}</span></div>
+ return `<div class="main">${dial(pc(o.p),pc(o.p)+'<small>%</small>',o.p>=.55?'up':o.p>=.4?'mid':'down')}<div class="rk"><b>${esc(cap(o.label))}</b><span class="dim">${m.pick&&m.pick.k===o.k?'Polecany typ':'Szansa'}${m.z.odds&&!/^[ckt]_/.test(o.k)?' z kursów i statystyk':' ze statystyk'}, ocena ${o.grade}</span></div>
 <div class="nums"><div><b>${f(o.min,2)}</b><span>minimalny kurs</span></div><div><b>${o.odds?f(o.odds,2):'–'}</b><span>znaleziony kurs</span></div>${[[m.eh,m.hn],[m.ea,m.an]].map(([v,n])=>`<div><b>${v==null?'–':f(v)}</b><span>prognoza ${esc(n)}</span></div>`).join('')}</div>
 ${big?'<p class="warn">Model ocenia ten rynek dużo wyżej niż bukmacher. Zwykle rynek wie więcej, np. o składach i kontuzjach. Nie traktuj tego jako okazji.</p>':''}${m.x.note?`<p class="warn">${esc(m.x.note)}</p>`:''}${m.pick&&m.pick.k===o.k?`<p class="why">${esc(m.why)}</p>`:''}
 ${form(m.hn,m.H,m.sport)}${form(m.an,m.A,m.sport)}<p class="sm" style="margin:12px 0 0">${`Średnio ${esc(m.hn)} ${av(m.H,'f')}:${av(m.H,'g')}, ${esc(m.an)} ${av(m.A,'f')}:${av(m.A,'g')}. Zielony to wygrana, żółty remis, czerwony porażka, @ to wyjazd`}${[...m.H,...m.A].some(g=>g.ot)?', * po dogrywce lub karnych':''}.</p></div>
@@ -502,7 +505,7 @@ function show(){if($('dh').dataset.k!==cur.name){$('dh').dataset.k=cur.name;$('d
 document.querySelector('main').addEventListener('click',e=>{const c=e.target.closest('button.p'),g=e.target.closest('[data-g]'),k=e.target.closest('[data-k]'),ps=e.target.closest('[data-p]');
  if(ps){pf=ps.dataset.p;flt='';lists();return}
  if(k){mf=k.dataset.k;lists();return}
- if(c&&c.dataset.m!=null){mc=M[+c.dataset.m];mk=mc.pick?mc.pick.k:mc.mk.filter(o=>o.k==='1'||o.k==='2').sort((a,b)=>b.p-a.p)[0].k;mshow();$('dlg').showModal();$('dlg').scrollTop=0;return}
+ if(c&&c.dataset.m!=null){mc=M[+c.dataset.m];mk=c.dataset.mk?c.dataset.mk:mc.pick?mc.pick.k:mc.mk.filter(o=>o.k==='1'||o.k==='2').sort((a,b)=>b.p-a.p)[0].k;mshow();$('dlg').showModal();$('dlg').scrollTop=0;return}
  if(g){flt=g.dataset.g;lists();return}
  if(c){cur=D.players.find(x=>x.name===c.dataset.n);sel[cur.name]=X.best(cur,own[cur.name]).stat;show();$('dlg').showModal();$('dlg').scrollTop=0}});
 $('q').addEventListener('input',lists);

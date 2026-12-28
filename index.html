@@ -412,7 +412,9 @@ ${q&&q.best[c.k].length?`<p class="sm" style="margin:0 0 10px">${cedge(c)>=Marke
 ${bk&&Market.edge(c.p,bk[0],false)>=Market.MIN?`<p class="sm" style="margin:0 0 10px">${esc(bk[1])} miał ${f(bk[0],2)} (${esc(when(x.books.at))}). Kurs mógł się już zmienić.</p>`:''}
 <div class="r"><label>Kurs u Ciebie <input id="v-${esc(id.replace('|','-'))}" inputmode="decimal" placeholder="${f(Market.from(c.p,tax)+.05,2)}" value="${o?esc(f(o,2)):''}"></label><button data-add>${B.some(y=>y.id===mid(m,c.k))?'Na kuponie':'Do kuponu'}</button></div><p class="vd">${verdict(c,o)}</p></div>`}
 let KC=[];
-function kursy(){const q=document.activeElement;if(q&&$('klist').contains(q)&&q.tagName==='INPUT')return;$('ktx').checked=tax;
+/* kursy meczow strona dociaga sama co 5 minut; od bota zaleza nowe mecze i linie zawodnikow */
+function sub(){const age=(Date.now()-new Date(S.updated))/36e5,h=Math.floor(age);$('sub').innerHTML=`Dane bota z ${new Date(S.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${kat?`, kursy meczów z ${hm(kat)}`:''}${age>5?`. <span class="mid">Bot ma ${h} godz. opóźnienia. ${kat?'Nieaktualne mogą być typy na zawodników i lista meczów.':'Kursy mogą być nieaktualne.'}</span>`:''}`}
+function kursy(){sub();const q=document.activeElement;if(q&&$('klist').contains(q)&&q.tagName==='INPUT')return;$('ktx').checked=tax;
  for(const k in VO)if(!(Date.now()-VO[k].at<3*864e5))delete VO[k];
  KC=M.filter(live).flatMap(m=>Market.moves(m));const A=KC.filter(c=>(!kf||c.m.sport===kf)),vo=c=>VO[c.m.x.id+'|'+c.k]?.o,bk=c=>c.m.x.books?.[c.k]?.[0],be=c=>{if(cmpOf(c)){const e=cedge(c);return e<.15?e:-1}const b=bk(c),e=b?Market.edge(c.p,b,false):-1;return e<.15?e:-1};
  const mineV=A.filter(c=>vo(c)&&Market.edge(c.p,vo(c),tax)>=Market.MIN).sort((a,b)=>Market.edge(b.p,vo(b),tax)-Market.edge(a.p,vo(a),tax)),hint=A.filter(c=>!mineV.includes(c)&&be(c)>=Market.MIN).sort((a,b)=>be(b)-be(a)).slice(0,10),mv=A.filter(c=>!mineV.includes(c)&&!hint.includes(c)&&c.d>=Market.MOVE&&c.p>=.15).sort((a,b)=>b.d-a.d).slice(0,25);
@@ -527,7 +529,7 @@ addEventListener('hashchange',tab);
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;tab()}});
 function start(sp,pp,h){D=pp;H=h;S=sp;M=Teams.all(sp);ML=Teams.all(sp,true);KEY='linie-'+ldate(Date.now());try{own=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  if(!D.players.some(p=>p.sport===pf))pf=D.players[0]?.sport||'nba';
- const age=(Date.now()-new Date(sp.updated))/36e5;$('sub').innerHTML=`Aktualizacja ${new Date(sp.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${age>5?'. <span class="mid">Bot dawno nie działał, kursy mogą być nieaktualne.</span>':''}`;
+ sub();
  mine();$('src').textContent='Źródła danych: '+sp.sources.join(', ')+'.';lists();
  hist();lbar()}
 function hist(){/* typy bota rozliczamy od razu na stronie, bot zapisze to samo przy nastepnym uruchomieniu */

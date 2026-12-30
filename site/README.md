@@ -15,7 +15,7 @@ node site/build.js && node site/test.js
 ## Uruchomienie testowe
 
 1. **Supabase**: nowy projekt → SQL Editor → wklej `schema.sql`. W Authentication ustaw Site URL i Redirect URL na `https://ADRES/account`. Zostaw włączone potwierdzanie maila. Przed startem podłącz własną skrzynkę SMTP, bo wbudowana wysyłka jest tylko do testów.
-2. **Stripe, tryb testowy**: produkt z ceną miesięczną 7,99 USD; w Customer Portal włącz anulowanie; webhook na `https://ADRES/api/webhook` ze zdarzeniami `checkout.session.completed` i `customer.subscription.created`, `.updated`, `.deleted`.
+2. **Stripe, tryb testowy**: produkt z ceną miesięczną 7,99 USD i kategorią podatkową oznaczoną „Eligible for Managed Payments”; w Customer Portal włącz anulowanie; webhook na `https://ADRES/api/webhook` ze zdarzeniami `checkout.session.completed` i `customer.subscription.created`, `.updated`, `.deleted`.
 3. **Cloudflare**: w tym katalogu `npx wrangler kv namespace create DATA`, wpisz id do `wrangler.jsonc` i uzupełnij `vars`. Klucze tajne dodaj przez `npx wrangler secret put NAZWA` (nigdy do repo): `SUPABASE_SERVICE_KEY`, `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`, `INGEST_KEY` (długi losowy ciąg), `GH_TOKEN` (token tylko do tego repo z prawem Actions: write). Potem `node build.js && npx wrangler deploy`.
 4. **GitHub**: Settings → Secrets and variables → Actions: zmienna `SITE_URL`, sekret `INGEST_KEY` (ten sam co wyżej).
 
@@ -23,7 +23,7 @@ Cena: zmień cenę w Stripe, `STRIPE_PRICE` i `PRICE_LABEL`. Kraje bez sprzedaż
 
 ## Zanim przyjmiesz prawdziwe pieniądze
 
-- Pisemna zgoda Stripe na sprzedaż typów. Podatki: `STRIPE_TAX` na `on` po konfiguracji Stripe Tax.
+- Pisemna zgoda Stripe na sprzedaż typów. Podatki od sprzedaży rozlicza Stripe (Managed Payments, `STRIPE_MANAGED`). Jeśli Stripe na to nie pozwoli: `STRIPE_MANAGED` na `off`, a `STRIPE_TAX` na `on` po konfiguracji Stripe Tax.
 - Prywatne repozytorium i wyłączona strona na GitHub Pages. Dopóki są publiczne, płatne typy każdy zobaczy za darmo.
 - Źródła danych z prawem do użytku komercyjnego. ESPN takiej zgody nie daje, a wyniki na żywo pobiera przeglądarka użytkownika prosto z ESPN.
 - Regulamin, prywatność, zwroty i lista krajów sprawdzone przez prawnika; działalność i podatki z księgowym.

@@ -12,6 +12,8 @@
     "SUPABASE_URL": "https://TWOJ-PROJEKT.supabase.co",
     "SUPABASE_ANON_KEY": "",
     "STRIPE_PRICE": "",
+    // Managed Payments ("Let us handle it"): Stripe jest sprzedawca i rozlicza VAT. Przy "off" mozna wlaczyc STRIPE_TAX
+    "STRIPE_MANAGED": "on",
     "STRIPE_TAX": "off",
     "PRICE_LABEL": "$7.99",
     "GH_REPO": "p13rn1k/bet-it",

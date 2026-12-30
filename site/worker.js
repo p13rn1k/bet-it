@@ -26,7 +26,7 @@ const isPro=s=>!!s&&PRO.includes(s.status);
 
 /* ---- Stripe ---- */
 async function stripe(env,p,data,method){const f=new URLSearchParams();for(const[k,v]of Object.entries(data||{}))if(v!=null)f.append(k,v);
-  const r=await fetch((env.STRIPE_API||'https://api.stripe.com')+'/v1/'+p,{method:method||(data?'POST':'GET'),headers:{authorization:'Bearer '+env.STRIPE_KEY,'stripe-version':'2024-06-20','content-type':'application/x-www-form-urlencoded'},...(data?{body:f}:{})}),j=await r.json();if(!r.ok){const e=new Error('Stripe '+r.status+' '+(j.error?.code||j.error?.type));e.code=j.error?.code;throw e}return j}
+  const r=await fetch((env.STRIPE_API||'https://api.stripe.com')+'/v1/'+p,{method:method||(data?'POST':'GET'),headers:{authorization:'Bearer '+env.STRIPE_KEY,'stripe-version':'2026-04-22.dahlia','content-type':'application/x-www-form-urlencoded'},...(data?{body:f}:{})}),j=await r.json();if(!r.ok){const e=new Error('Stripe '+r.status+' '+(j.error?.code||j.error?.type));e.code=j.error?.code;throw e}return j}
 async function signed(env,raw,head){const P=(head||'').split(',').map(x=>x.split('=')),t=P.find(x=>x[0]==='t')?.[1],V=P.filter(x=>x[0]==='v1').map(x=>x[1]);if(!t||!V.length||Math.abs(Date.now()/1e3-t)>300)return false;
   const k=await crypto.subtle.importKey('raw',enc.encode(env.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(t+'.'+raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');for(const v of V)if(await eq(v,h))return true;return false}
 /* zdarzenia przychodza w dowolnej kolejnosci, wiec stan zawsze czytamy ze Stripe */
@@ -46,8 +46,10 @@ const api={
   async 'GET slips'(q,env,{user}){if(!user)return fail(401,'Sign in');const r=await db(env,'slips?user_id=eq.'+user.id+'&select=data');return json({slips:r?.[0]?.data??null})},
   async 'PUT slips'(q,env,{user}){if(!user)return fail(401,'Sign in');const d=await body(q,1e6);if(!Array.isArray(d)||d.length>2000)return fail(400,'Invalid slips');await db(env,'slips?on_conflict=user_id',{method:'POST',headers:{prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:user.id,data:d,updated_at:new Date().toISOString()})});return json({ok:true})},
   async 'POST checkout'(q,env,{user}){if(!user)return fail(401,'Sign in');const s=await subOf(env,user.id);if(isPro(s)||s?.status==='past_due')return fail(409,'You already have a subscription. Manage it from your account.');const o=new URL(q.url).origin;
-    const base={mode:'subscription','line_items[0][price]':env.STRIPE_PRICE,'line_items[0][quantity]':1,client_reference_id:user.id,'subscription_data[metadata][user_id]':user.id,success_url:o+'/account?paid=1',cancel_url:o+'/?upgrade=1',...(env.STRIPE_TAX==='on'?{'automatic_tax[enabled]':'true'}:{})};
-    const mk=c=>stripe(env,'checkout/sessions',{...base,...(c?{customer:c,...(env.STRIPE_TAX==='on'?{'customer_update[address]':'auto'}:{})}:{customer_email:user.email})});
+    /* managed: Stripe jest sprzedawca i sam liczy podatki, wtedy automatic_tax i customer_update sa niedozwolone */
+    const managed=env.STRIPE_MANAGED==='on',tax=!managed&&env.STRIPE_TAX==='on';
+    const base={mode:'subscription','line_items[0][price]':env.STRIPE_PRICE,'line_items[0][quantity]':1,client_reference_id:user.id,'subscription_data[metadata][user_id]':user.id,success_url:o+'/account?paid=1',cancel_url:o+'/?upgrade=1',...(managed?{'managed_payments[enabled]':'true'}:tax?{'automatic_tax[enabled]':'true'}:{})};
+    const mk=c=>stripe(env,'checkout/sessions',{...base,...(c?{customer:c,...(tax?{'customer_update[address]':'auto'}:{})}:{customer_email:user.email})});
     let r;try{r=await mk(s?.customer_id)}catch(e){if(e.code!=='resource_missing'||!s?.customer_id)throw e;r=await mk(null)}return json({url:r.url})},
   async 'POST portal'(q,env,{user}){if(!user)return fail(401,'Sign in');const s=await subOf(env,user.id);if(!s?.customer_id)return fail(404,'No subscription yet');return json({url:(await stripe(env,'billing_portal/sessions',{customer:s.customer_id,return_url:new URL(q.url).origin+'/account'})).url})},
   /* usuniecie konta: najpierw koniec platnosci, potem dane (tabele kasuja sie razem z uzytkownikiem) */

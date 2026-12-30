@@ -13,6 +13,8 @@ function handle(m,url,h,raw){const u=new URL(url,'http://x'),p=u.pathname,J=()=>
   if(p.startsWith('/auth/v1/admin/users/')){if(!svc)return[401,{}];const i=p.split('/').pop();st.users=st.users.filter(x=>x.id!==i);delete st.subs[i];delete st.slips[i];return[200,{}]}
   if(p.startsWith('/rest/v1/')){if(!svc)return[401,{}];const T=st[{subscriptions:'subs',slips:'slips'}[p.slice(9)]];if(m==='GET'){const r=T[u.searchParams.get('user_id').slice(3)];return[200,r?[r]:[]]}const b=J();if(!st.users.some(x=>x.id===b.user_id))return[409,{code:'23503'}];T[b.user_id]={...T[b.user_id],...b};return[201,null]}
   if(p.startsWith('/v1/')){if(tok!=='sk_test_x')return[401,{error:{code:'api_key'}}];const q=new URLSearchParams(raw);
+    /* parametry, ktorych Stripe nie przyjmuje razem z Managed Payments */
+    if(p==='/v1/checkout/sessions'&&q.get('managed_payments[enabled]')==='true'&&[...q.keys()].some(k=>/^(automatic_tax|tax_id_collection|customer_update|payment_method_types|invoice_creation|subscription_data\[(default_tax_rates|invoice_settings))/.test(k)))return[400,{error:{code:'parameter_unknown'}}];
     if(p==='/v1/checkout/sessions')return q.get('customer')==='cus_gone'?[400,{error:{code:'resource_missing'}}]:[200,{url:'https://checkout.stripe.com/test?u='+q.get('client_reference_id')}];
     if(p==='/v1/billing_portal/sessions')return[200,{url:'https://billing.stripe.com/test?c='+q.get('customer')}];
     const s=st.stripe[p.split('/').pop()];if(!s)return[404,{error:{code:'resource_missing'}}];if(m==='DELETE')s.status='canceled';return[200,s]}

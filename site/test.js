@@ -34,6 +34,10 @@ const oldEv=ev('customer.subscription.updated',{...s,status:'active'});s.status=
 const s2=sub(a.id);await hook(ev('customer.subscription.created',s2));await hook(ev('customer.subscription.deleted',s));ok((await a('GET','/api/me')).j.pro,'stara subskrypcja nie kasuje nowej');
 s2.status='past_due';await hook(ev('customer.subscription.updated',s2));ok((await a('GET','/app/sports.json')).s===402&&(await a('POST','/api/checkout',{})).s===409,'nieudana platnosc');s2.status='active';await hook(ev('customer.subscription.updated',s2));
 st.subs[b.id]={user_id:b.id,customer_id:'cus_gone',status:'canceled'};ok((await b('POST','/api/checkout',{})).s===200,'nieistniejacy klient Stripe');
+/* Managed Payments i Stripe Tax: nowy i powracajacy klient */
+st.subs[b.id].customer_id='cus_stary';const last=()=>decodeURIComponent(st.calls.at(-1));
+for(const[m,t,yes,no]of[['on','off','managed_payments[enabled]=true','automatic_tax'],['on','on','managed_payments[enabled]=true','automatic_tax'],['off','on','automatic_tax[enabled]=true','managed_payments'],['off','off','mode=subscription','managed_payments']]){env.STRIPE_MANAGED=m;env.STRIPE_TAX=t;ok((await b('POST','/api/checkout',{})).s===200&&last().includes(yes)&&!last().includes(no)&&last().includes('customer=cus_stary'),'platnosc '+m+t)}
+env.STRIPE_MANAGED='on';delete st.subs[b.id];ok((await b('POST','/api/checkout',{})).s===200&&last().includes('managed_payments[enabled]=true')&&last().includes('customer_email=b@x.io'),'managed, nowy klient');
 /* sesja */
 delete a.jar.at;ok((await a('GET','/app/sports.json')).s===200&&a.jar.at,'odswiezenie sesji');a.jar.at='zly';a.jar.rt='zly';ok((await a('GET','/app/sports.json')).s===401&&!a.jar.rt,'zla sesja');
 {const[,g]=handle('POST','/auth/v1/token?grant_type=password',{},JSON.stringify({email:'a@x.io',password:'haslo123'}));await a('POST','/api/session',g);st.down=true;const r=await a('GET','/app/sports.json');ok(r.s===503&&a.jar.rt,'awaria nie wylogowuje');st.down=false}

@@ -3,8 +3,8 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/app", "/app/*"] },
-  // id wpisze polecenie: npx wrangler kv namespace create DATA
-  "kv_namespaces": [{ "binding": "DATA", "id": "00000000000000000000000000000000" }],
+  // magazyn "pickmatics-data" w Cloudflare (Storage & Databases -> KV)
+  "kv_namespaces": [{ "binding": "DATA", "id": "aa8a7049f7224a7b9c19642243875da3" }],
   // co godzine budzi bota
   "triggers": { "crons": ["7 * * * *"] },
   // Zwykle ustawienia. Klucze tajne (SUPABASE_SERVICE_KEY, STRIPE_KEY, STRIPE_WEBHOOK_SECRET, INGEST_KEY, GH_TOKEN) tylko przez: npx wrangler secret put NAZWA

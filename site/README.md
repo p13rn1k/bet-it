@@ -16,7 +16,7 @@ node site/build.js && node site/test.js
 
 1. **Supabase**: nowy projekt → SQL Editor → wklej `schema.sql`. W Authentication ustaw Site URL i Redirect URL na `https://ADRES/account`. Zostaw włączone potwierdzanie maila. Przed startem podłącz własną skrzynkę SMTP, bo wbudowana wysyłka jest tylko do testów.
 2. **Stripe, tryb testowy**: produkt z ceną miesięczną 7,99 USD i kategorią podatkową oznaczoną „Eligible for Managed Payments”; w Customer Portal włącz anulowanie; webhook na `https://ADRES/api/webhook` ze zdarzeniami `checkout.session.completed` i `customer.subscription.created`, `.updated`, `.deleted`.
-3. **Cloudflare**: w tym katalogu `npx wrangler kv namespace create DATA`, wpisz id do `wrangler.jsonc` i uzupełnij `vars`. Klucze tajne dodaj przez `npx wrangler secret put NAZWA` (nigdy do repo): `SUPABASE_SERVICE_KEY`, `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`, `INGEST_KEY` (długi losowy ciąg), `GH_TOKEN` (token tylko do tego repo z prawem Actions: write). Potem `node build.js && npx wrangler deploy`.
+3. **Cloudflare**: id magazynu KV i `vars` są w `wrangler.jsonc`. Klucze tajne dodaj przez `npx wrangler secret put NAZWA` (nigdy do repo): `SUPABASE_SERVICE_KEY`, `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`, `INGEST_KEY` (długi losowy ciąg), `GH_TOKEN` (token tylko do tego repo z prawem Actions: write). Potem `node build.js && npx wrangler deploy`.
 4. **GitHub**: Settings → Secrets and variables → Actions: zmienna `SITE_URL`, sekret `INGEST_KEY` (ten sam co wyżej).
 
 Nazwa: `NAME` na początku `build.js`. Cena (teraz wpisana jest testowa, w prawdziwym trybie Stripe będzie inna): zmień cenę w Stripe, `STRIPE_PRICE` i `PRICE_LABEL`. Kraje bez sprzedaży: `BLOCKED_COUNTRIES`, np. `"US,AU"`.

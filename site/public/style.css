@@ -20,7 +20,7 @@ section{padding:34px 0}
 .pick h3{margin-top:16px}.lab{font:italic 800 21px/1.15 var(--c);margin:4px 0 10px}.pick p{margin:0;font-size:15px;color:var(--dim)}
 .more{background:var(--card);border-radius:24px;padding:22px;margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.more p{margin:0;flex:1 1 280px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:34px;align-items:start}
-.rec{font:italic 800 96px/.85 var(--c)}.rec small{font-size:40px}
+.rec{margin:18px 0 12px;font:italic 800 96px/.85 var(--c)}.rec small{font-size:40px}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:10px 0;border-top:1px solid var(--edge);vertical-align:top}td:last-child{text-align:right;font-weight:700;padding-left:12px}
 .price{background:var(--card);border-radius:26px;padding:26px}.price b.n{font:italic 800 72px/1 var(--c)}ul{padding-left:20px;margin:14px 0 22px}li{margin:7px 0}
 footer{border-top:1px solid var(--edge);margin-top:30px;padding:26px 0 50px;font-size:15px;color:var(--dim)}footer nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}

@@ -27,8 +27,10 @@ const isPro=s=>!!s&&PRO.includes(s.status);
 /* ---- Stripe ---- */
 async function stripe(env,p,data,method){const f=new URLSearchParams();for(const[k,v]of Object.entries(data||{}))if(v!=null)f.append(k,v);
   const r=await fetch((env.STRIPE_API||'https://api.stripe.com')+'/v1/'+p,{method:method||(data?'POST':'GET'),headers:{authorization:'Bearer '+env.STRIPE_KEY,'stripe-version':'2026-04-22.dahlia','content-type':'application/x-www-form-urlencoded'},...(data?{body:f}:{})}),j=await r.json();if(!r.ok){const e=new Error('Stripe '+r.status+' '+(j.error?.code||j.error?.type));e.code=j.error?.code;throw e}return j}
-async function signed(env,raw,head){const P=(head||'').split(',').map(x=>x.split('=')),t=P.find(x=>x[0]==='t')?.[1],V=P.filter(x=>x[0]==='v1').map(x=>x[1]);if(!env.STRIPE_WEBHOOK_SECRET||!t||!V.length||Math.abs(Date.now()/1e3-t)>300)return false;
-  const k=await crypto.subtle.importKey('raw',enc.encode(env.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(t+'.'+raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');for(const v of V)if(await eq(v,h))return true;return false}
+/* zwraca null, gdy podpis jest dobry, albo powod odrzucenia (bez wartosci klucza) */
+async function unsigned(env,raw,head){const S=(env.STRIPE_WEBHOOK_SECRET||'').trim();if(!S)return'STRIPE_WEBHOOK_SECRET is not set';if(!S.startsWith('whsec_'))return'STRIPE_WEBHOOK_SECRET should start with whsec_';
+  const P=(head||'').split(',').map(x=>x.trim().split('=')),t=P.find(x=>x[0]==='t')?.[1],V=P.filter(x=>x[0]==='v1').map(x=>x[1]);if(!t||!V.length)return'Missing signature';if(!(Math.abs(Date.now()/1e3-t)<=300))return'Signature too old';
+  const k=await crypto.subtle.importKey('raw',enc.encode(S),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(t+'.'+raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');for(const v of V)if(await eq(v,h))return null;return'Signature does not match STRIPE_WEBHOOK_SECRET'}
 /* zdarzenia przychodza w dowolnej kolejnosci, wiec stan zawsze czytamy ze Stripe */
 async function sync(env,sid){const s=await stripe(env,'subscriptions/'+encodeURIComponent(sid)),uid=s.metadata?.user_id;if(!uid)return;const old=await subOf(env,uid);
   if(old&&old.subscription_id!==s.id&&isPro(old)&&!PRO.includes(s.status))return;/* stara, zakonczona subskrypcja nie kasuje nowej */
@@ -60,8 +62,10 @@ const api={
     if(s?.subscription_id&&!['canceled','incomplete_expired'].includes(s.status))try{await stripe(env,'subscriptions/'+s.subscription_id,null,'DELETE')}catch(e){if(e.code!=='resource_missing')throw e}
     const r=await fetch(env.SUPABASE_URL+'/auth/v1/admin/users/'+user.id,{method:'DELETE',headers:{apikey:env.SUPABASE_SERVICE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_KEY}});if(!r.ok)throw new Error('usuwanie konta '+r.status);return withCk(json({ok:true}),clr)}};
 
+/* klucze wklejone z przypadkowa spacja lub enterem */
+const clean=env=>{const o={...env};for(const k of['SUPABASE_SERVICE_KEY','STRIPE_KEY','STRIPE_WEBHOOK_SECRET','INGEST_KEY'])if(typeof o[k]==='string')o[k]=o[k].trim();return o};
 async function route(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
-  if(p==='/api/webhook'){if(m!=='POST')return fail(405,'POST only');if(!env.STRIPE_WEBHOOK_SECRET)return fail(500,'STRIPE_WEBHOOK_SECRET is not set');const raw=await req.text();if(!await signed(env,raw,req.headers.get('stripe-signature')))return fail(400,'Bad signature');const e=JSON.parse(raw),o=e.data?.object||{};
+  if(p==='/api/webhook'){if(m!=='POST')return fail(405,'POST only');const raw=await req.text();const bad=await unsigned(env,raw,req.headers.get('stripe-signature'));if(bad)return fail(400,bad);const e=JSON.parse(raw),o=e.data?.object||{};
     const sid=/^customer\.subscription\./.test(e.type)?o.id:e.type==='checkout.session.completed'?o.subscription:null;/* podpis sie zgadza, wiec pyta Stripe: przyczyne bledu widac w jego panelu */
     if(sid)try{await sync(env,sid)}catch(x){console.error(x.message);return fail(500,x.message)}return json({ok:true})}
   const ing=/^\/api\/ingest\/([a-z]+\.json)$/.exec(p);
@@ -80,6 +84,6 @@ async function route(req,env){const u=new URL(req.url),p=u.pathname,m=req.method
   return env.ASSETS.fetch(req)}
 
 export default{
-  async fetch(req,env){try{return await route(req,env)}catch(e){if(e instanceof HttpError)return fail(e.status,e.message);console.error(e.message);return fail(500,'Something went wrong. Please try again.')}},
+  async fetch(req,env){try{return await route(req,clean(env))}catch(e){if(e instanceof HttpError)return fail(e.status,e.message);console.error(e.message);return fail(500,'Something went wrong. Please try again.')}},
   /* budzik bota: GitHub sam uruchamia go zbyt rzadko */
   async scheduled(ev,env){if(!env.GH_TOKEN)return;const r=await fetch(`https://api.github.com/repos/${env.GH_REPO}/actions/workflows/bot.yml/dispatches`,{method:'POST',headers:{authorization:'Bearer '+env.GH_TOKEN,accept:'application/vnd.github+json','user-agent':'bot-clock'},body:JSON.stringify({ref:'main'})});if(!r.ok)console.error('budzik '+r.status)}};

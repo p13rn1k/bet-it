@@ -30,6 +30,12 @@ jobs:
         continue-on-error: true
         run: node site/build.js && node site/publish.js
         env: {SITE_URL: '${{ vars.SITE_URL }}', INGEST_KEY: '${{ secrets.INGEST_KEY }}'}
+      # wlasna baza wynikow z The Odds API, tylko w prywatnym magazynie Cloudflare (repo jest publiczne)
+      - name: Zbierz wyniki do bazy
+        if: steps.swieze.outputs.pomin != '1' && vars.SITE_URL != ''
+        continue-on-error: true
+        run: node site/collect.js
+        env: {SITE_URL: '${{ vars.SITE_URL }}', INGEST_KEY: '${{ secrets.INGEST_KEY }}', ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}'}
       - name: Zapisz dane
         if: steps.swieze.outputs.pomin != '1'
         run: |

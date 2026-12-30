@@ -14,8 +14,9 @@ function one(ev,sport,now){const K=sport==='football'?['1','X','2']:['1','2'],na
   const pin=B.find(b=>b.key==='pinnacle');if(!pin&&B.length<4)return null;
   let p=pin?pin.p:K.map((_,i)=>med(B.map(b=>b.p[i])));const z=p.reduce((s,v)=>s+v,0);p=p.map(v=>v/z);
   const r={at:new Date(now).toISOString(),src:pin?'Pinnacle':'średnia firm',n:B.length,p:{},best:{}};K.forEach((k,i)=>{r.p[k]=Math.round(p[i]*1e4)/1e4;r.best[k]=B.filter(b=>b!==pin).sort((a,b)=>b.o[i]-a.o[i]).slice(0,3).map(b=>[b.o[i],b.t])});return r}
+const RES=50; /* zapas dla bazy wynikow (site/collect.js) */
 /* ile zapytan wolno dzis zuzyc do tej godziny: rowno w miesiacu, miedzy 8 a 23 */
-function allow(left,used,now){const d=new Date(now),h=+d.toLocaleString('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}),days=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()-d.getUTCDate()+1,cap=Math.floor((left+used-10)/days);if(h<8)return 0;return Math.max(0,Math.min(left-10,Math.ceil(Math.min(cap,60)*(h-7)/16)-used))}
+function allow(left,used,now){const d=new Date(now),h=+d.toLocaleString('en-GB',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}),days=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()-d.getUTCDate()+1,cap=Math.floor((left+used-RES)/days);if(h<8)return 0;return Math.max(0,Math.min(left-RES,Math.ceil(Math.min(cap,60)*(h-7)/16)-used))}
 async function run(L,old,st,now,get=fetch,key=process.env.ODDS_API_KEY){
   const prev=new Map(old.flatMap(l=>l.fixtures).filter(x=>x.cmp&&now-Date.parse(x.cmp.at)<24*HOUR).map(x=>[x.id,x.cmp]));for(const l of L)for(const x of l.fixtures)if(prev.has(x.id))x.cmp=prev.get(x.id);
   const day=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'});if(st.day!==day){st.day=day;st.used=0}st.last=st.last||{};st.err='';st.on=!!key;if(!key)return st;
@@ -30,4 +31,4 @@ async function run(L,old,st,now,get=fetch,key=process.env.ODDS_API_KEY){
         const o=x.odds||{},ks=Object.keys(c.p);if(ks.every(k=>o[k]>1)){const f=T.fair(ks.map(k=>o[k]));if(ks.some((k,i)=>Math.abs(f[i]-c.p[k])>.12))continue}x.cmp=c;hit++}
       console.log(`Porownanie ${l.name}: ${hit} z ${E.length} meczow`)}
   }catch(e){st.err=e.message}return st}
-module.exports={run,one,find,sim,allow};
+module.exports={SPORT,run,one,find,sim,allow};

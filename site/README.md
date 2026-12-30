@@ -5,6 +5,7 @@ Obecna strona na GitHub Pages działa bez zmian. Ten katalog to osobna wersja po
 - `worker.js`: serwer (Cloudflare Worker). Płatne dane oddaje tylko osobom z aktywną subskrypcją.
 - `public/`: strona główna, konto, regulamin i prywatność (**szkice**, żółte pola trzeba uzupełnić).
 - `build.js` + `en*.txt`: angielska wersja aplikacji z tego samego kodu co polska. Po zmianie polskiego tekstu popraw też jego wiersz w `en.txt`, inaczej budowanie się zatrzyma.
+- `collect.js`: bot zbiera wyniki z The Odds API do własnej bazy (`results.json` w KV, odczyt tylko z `INGEST_KEY`). Zapisuj nowe źródła dopiero po sprawdzeniu ich regulaminu.
 - `publish.js`: bot wybiera 3 darmowe typy na dzień (UTC) i wysyła dane na serwer.
 - `test.js`: test blokady, płatności i kont bez internetu.
 

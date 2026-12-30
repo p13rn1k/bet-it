@@ -11,7 +11,7 @@
   "vars": {
     "SUPABASE_URL": "https://TWOJ-PROJEKT.supabase.co",
     "SUPABASE_ANON_KEY": "",
-    "STRIPE_PRICE": "",
+    "STRIPE_PRICE": "price_1UsAlFKeCZeO4GGWX7C9MANM",
     // Managed Payments ("Let us handle it"): Stripe jest sprzedawca i rozlicza VAT. Przy "off" mozna wlaczyc STRIPE_TAX
     "STRIPE_MANAGED": "on",
     "STRIPE_TAX": "off",

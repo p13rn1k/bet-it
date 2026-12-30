@@ -1,5 +1,7 @@
 /* Buduje angielska wersje strony do site/dist: ten sam kod co w katalogu glownym, inne teksty.
    Zatrzymuje sie, gdy tlumaczenie nie pasuje do kodu albo zostal polski tekst. Uruchomienie: node site/build.js */
+/* nazwa strony, jedyne miejsce do zmiany */
+const NAME='TopLine';
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),D=path.join(__dirname,'dist'),err=[];
 const list=f=>fs.readFileSync(path.join(__dirname,f),'utf8').split('\n').filter(Boolean).map(l=>{const i=l.indexOf('\t');if(i<0)throw new Error(f+': brak tabulatora: '+l.slice(0,60));return[l.slice(0,i),l.slice(i+1)]});
 const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,'');
@@ -25,8 +27,9 @@ fs.writeFileSync(path.join(D,'app/teams.js'),tr('teams.js','en-teams.txt'));fs.w
 for(const f of['search.js','players.js','market.js'])fs.writeFileSync(path.join(D,'app',f),strip(fs.readFileSync(path.join(R,f),'utf8')));
 for(const f of fs.readdirSync(path.join(R,'art')))fs.copyFileSync(path.join(R,'art',f),path.join(D,'app/art',f));
 fs.copyFileSync(path.join(R,'icon.png'),path.join(D,'app/icon.png'));fs.copyFileSync(path.join(R,'icon.png'),path.join(D,'icon.png'));
-fs.writeFileSync(path.join(D,'app/manifest.webmanifest'),JSON.stringify({name:'Predictions',short_name:'Predictions',start_url:'/app/',display:'standalone',background_color:'#0a0d18',theme_color:'#0a0d18',icons:[{src:'icon.png',sizes:'512x512',type:'image/png'}]}));
+fs.writeFileSync(path.join(D,'app/manifest.webmanifest'),JSON.stringify({name:NAME,short_name:NAME,start_url:'/app/',display:'standalone',background_color:'#0a0d18',theme_color:'#0a0d18',icons:[{src:'icon.png',sizes:'512x512',type:'image/png'}]}));
 const pub=path.join(__dirname,'public');if(fs.existsSync(pub))fs.cpSync(pub,D,{recursive:true});
+for(const f of['app/index.html',...fs.readdirSync(D).filter(f=>f.endsWith('.html'))]){const p=path.join(D,f);fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('{{NAME}}',NAME))}
 /* skladnia skryptow */
 for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))try{new Function(m[1])}catch(e){err.push('skladnia: '+e.message)}
 for(const f of['teams.js','live.js'])try{new Function('module',fs.readFileSync(path.join(D,'app',f),'utf8'))}catch(e){err.push(f+' skladnia: '+e.message)}

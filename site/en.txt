@@ -1,7 +1,7 @@
 <html lang="pl">	<html lang="en">
 Typy sportowe liczone przez bota: piłka nożna, NBA, NFL i NHL, wyniki na żywo i kupony.	Sports predictions from odds and statistics: football, NBA, NFL and NHL.
-<title>Typy sportowe	<title>Predictions
-content="Typy"	content="Predictions"
+<title>Typy sportowe	<title>{{NAME}}
+content="Typy"	content="{{NAME}}"
 Typy dnia	Today’s picks
 Wczytuję dane…	Loading…
 Mecz i typ, np. Arsenal over 2,5 goli	Match and bet, e.g. Arsenal over 2.5 goals

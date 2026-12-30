@@ -19,7 +19,7 @@ node site/build.js && node site/test.js
 3. **Cloudflare**: w tym katalogu `npx wrangler kv namespace create DATA`, wpisz id do `wrangler.jsonc` i uzupełnij `vars`. Klucze tajne dodaj przez `npx wrangler secret put NAZWA` (nigdy do repo): `SUPABASE_SERVICE_KEY`, `STRIPE_KEY`, `STRIPE_WEBHOOK_SECRET`, `INGEST_KEY` (długi losowy ciąg), `GH_TOKEN` (token tylko do tego repo z prawem Actions: write). Potem `node build.js && npx wrangler deploy`.
 4. **GitHub**: Settings → Secrets and variables → Actions: zmienna `SITE_URL`, sekret `INGEST_KEY` (ten sam co wyżej).
 
-Cena: zmień cenę w Stripe, `STRIPE_PRICE` i `PRICE_LABEL`. Kraje bez sprzedaży: `BLOCKED_COUNTRIES`, np. `"US,AU"`.
+Nazwa: `NAME` na początku `build.js`. Cena (teraz wpisana jest testowa, w prawdziwym trybie Stripe będzie inna): zmień cenę w Stripe, `STRIPE_PRICE` i `PRICE_LABEL`. Kraje bez sprzedaży: `BLOCKED_COUNTRIES`, np. `"US,AU"`.
 
 ## Zanim przyjmiesz prawdziwe pieniądze
 

@@ -1,5 +1,14 @@
 # Płatna wersja strony (konta i subskrypcja)
 
+## Zamknięta wersja (stan obecny)
+
+Strona jest zamknięta: `CLOSED` w `wrangler.jsonc` i `build.js` bez `OPEN=1`. Nie ma kont, płatności ani danych, a budzik bota jest wyłączony. Przed otwarciem:
+
+1. Pisemna zgoda Stripe na sprzedaż typów oraz regulaminy sprawdzone przez prawnika.
+2. Płatny plan The Odds API i bot poza GitHub Actions (regulamin GitHuba nie pozwala na obsługę płatnej usługi).
+3. Tłumaczenia w `en*.txt` i `publish.js` trzeba dopasować do nowej wersji strony (bez ESPN, bez zawodników). Pokaże to `OPEN=1 node build.js`.
+4. Każde nowe źródło danych dopiero po przeczytaniu jego regulaminu.
+
 Obecna strona na GitHub Pages działa bez zmian. Ten katalog to osobna wersja po angielsku: 3 darmowe typy dziennie, reszta po wykupieniu subskrypcji.
 
 - `worker.js`: serwer (Cloudflare Worker). Płatne dane oddaje tylko osobom z aktywną subskrypcją.

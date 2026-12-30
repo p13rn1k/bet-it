@@ -68,6 +68,8 @@ async function route(req,env){const u=new URL(req.url),p=u.pathname,m=req.method
   if(p==='/api/webhook'){if(m!=='POST')return fail(405,'POST only');const raw=await req.text();const bad=await unsigned(env,raw,req.headers.get('stripe-signature'));if(bad)return fail(400,bad);const e=JSON.parse(raw),o=e.data?.object||{};
     const sid=/^customer\.subscription\./.test(e.type)?o.id:e.type==='checkout.session.completed'?o.subscription:null;/* podpis sie zgadza, wiec pyta Stripe: przyczyne bledu widac w jego panelu */
     if(sid)try{await sync(env,sid)}catch(x){console.error(x.message);return fail(500,x.message)}return json({ok:true})}
+  /* zamkniete do czasu zgody operatora platnosci i licencji na dane */
+  if(env.CLOSED==='on')return p.startsWith('/api/')?fail(503,'Not open yet'):Response.redirect(u.origin+'/',302);
   const ing=/^\/api\/ingest\/([a-z]+\.json)$/.exec(p);
   if(ing){if(m!=='PUT')return fail(405,'PUT only');if(!env.INGEST_KEY||!await eq(req.headers.get('authorization')||'','Bearer '+env.INGEST_KEY))return fail(401,'Unauthorized');if(![...FILES,'free.json'].includes(ing[1]))return fail(404,'Unknown file');const t=await req.text();if(!t||t.length>2e7||!/^[[{]/.test(t))return fail(400,'Invalid file');await env.DATA.put(ing[1],t);return json({ok:true})}
   const no=(env.BLOCKED_COUNTRIES||'').split(',').map(x=>x.trim()).filter(Boolean).includes(req.cf?.country||req.headers.get('cf-ipcountry')||'');

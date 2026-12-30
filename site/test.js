@@ -57,6 +57,8 @@ ok((await a('GET','/app/sports.json',null,{'cf-ipcountry':'YY'})).s===451&&(awai
 /* usuniecie konta */
 ok((await a('POST','/api/delete',{confirm:'inny'})).s===400,'potwierdzenie');ok((await a('POST','/api/delete',{confirm:'a@x.io'})).s===200&&s2.status==='canceled'&&!st.users.some(x=>x.id===a.id)&&!a.jar.at,'usuniecie');ok((await hook(ev('customer.subscription.deleted',s2))).status===200,'webhook po usunieciu konta');
 await b('POST','/api/logout',{});ok(!b.jar.at&&(await b('GET','/api/me')).j.user===null,'wylogowanie');
+/* zamknieta strona: nic nie dziala, nawet z waznym kontem */
+{env.CLOSED='on';for(const[m,q]of[['GET','/api/config'],['GET','/api/free'],['GET','/api/me'],['POST','/api/checkout'],['PUT','/api/ingest/sports.json']])ok((await b(m,q,m==='GET'?null:'{}',{authorization:'Bearer ing'})).s===503,'zamkniete '+q);ok((await b('GET','/app/sports.json')).s===302&&(await b('GET','/app/')).s===302,'zamkniete /app');delete env.CLOSED}
 /* budzik */
 await W.scheduled({},env);ok(!st.calls.some(x=>x.includes('/dispatches')),'budzik bez klucza');await W.scheduled({},{...env,GH_TOKEN:'g',GH_REPO:'a/b'});ok(st.calls.at(-1)==='POST /repos/a/b/actions/workflows/bot.yml/dispatches {"ref":"main"}','budzik');
 console.log('OK, sprawdzen: '+n)})().catch(e=>{console.log('BLAD: '+e.message,e.stack.split('\n').find(l=>/test\.js/.test(l)));process.exit(1)});

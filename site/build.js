@@ -1,7 +1,7 @@
 /* Buduje angielska wersje strony do site/dist: ten sam kod co w katalogu glownym, inne teksty.
    Zatrzymuje sie, gdy tlumaczenie nie pasuje do kodu albo zostal polski tekst. Uruchomienie: node site/build.js */
 /* nazwa strony, jedyne miejsce do zmiany */
-const NAME='TopLine';
+const NAME='Pickmatics';
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),D=path.join(__dirname,'dist'),err=[];
 const list=f=>fs.readFileSync(path.join(__dirname,f),'utf8').split('\n').filter(Boolean).map(l=>{const i=l.indexOf('\t');if(i<0)throw new Error(f+': brak tabulatora: '+l.slice(0,60));return[l.slice(0,i),l.slice(i+1)]});
 const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,'');

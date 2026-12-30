@@ -24,7 +24,7 @@ ok((await anon('POST','/api/checkout',{})).s===401,'checkout gosc');ok((await a(
 ok((await a('POST','/api/checkout',{},{origin:'https://zly.test'})).s===403,'obca strona');ok((await a('POST','/api/portal',{})).s===404,'portal bez subskrypcji');
 const s=sub(a.id),ev=(t,o)=>({type:t,data:{object:o}});
 for(const bad of['',null,'t=1,v1=00',sign(JSON.stringify(ev('customer.subscription.created',s)),Math.floor(Date.now()/1e3)-900),sign(JSON.stringify(ev('customer.subscription.created',s)),undefined,'inny')])ok((await hook(ev('customer.subscription.created',s),bad??'')).status===400,'zly podpis');
-{const k=env.STRIPE_WEBHOOK_SECRET;env.STRIPE_WEBHOOK_SECRET='';const e=ev('customer.subscription.created',s);ok((await hook(e,'t='+Math.floor(Date.now()/1e3)+',v1=00')).status===400,'brak sekretu webhooka');env.STRIPE_WEBHOOK_SECRET=k}
+{const k=env.STRIPE_WEBHOOK_SECRET;env.STRIPE_WEBHOOK_SECRET='';const e=ev('customer.subscription.created',s);ok((await hook(e,'t='+Math.floor(Date.now()/1e3)+',v1=00')).status===500,'brak sekretu webhooka');env.STRIPE_WEBHOOK_SECRET=k}
 ok((await a('GET','/app/sports.json')).s===402,'zly podpis nic nie dal');
 ok((await hook(ev('checkout.session.completed',{subscription:s.id}))).status===200,'webhook');ok((await a('GET','/app/sports.json')).t.includes('tajne'),'dostep po platnosci');ok((await a('GET','/app/')).s===200,'aplikacja');ok((await b('GET','/app/sports.json')).s===402,'drugi uzytkownik bez dostepu');
 await a('GET','/app/sports.json');ok(a.last.headers.get('cache-control')==='private, no-store','bez pamieci podrecznej');ok((await a('POST','/api/checkout',{})).s===409,'druga subskrypcja');ok((await a('POST','/api/portal',{})).j.url.includes(s.customer),'portal');
@@ -35,6 +35,12 @@ const oldEv=ev('customer.subscription.updated',{...s,status:'active'});s.status=
 const s2=sub(a.id);await hook(ev('customer.subscription.created',s2));await hook(ev('customer.subscription.deleted',s));ok((await a('GET','/api/me')).j.pro,'stara subskrypcja nie kasuje nowej');
 s2.status='past_due';await hook(ev('customer.subscription.updated',s2));ok((await a('GET','/app/sports.json')).s===402&&(await a('POST','/api/checkout',{})).s===409,'nieudana platnosc');s2.status='active';await hook(ev('customer.subscription.updated',s2));
 st.subs[b.id]={user_id:b.id,customer_id:'cus_gone',status:'canceled'};ok((await b('POST','/api/checkout',{})).s===200,'nieistniejacy klient Stripe');
+/* potwierdzenie po powrocie z platnosci, bez webhooka */
+{const c=await join('c@x.io'),x=sub(c.id);st.sess.cs_test_ok={status:'complete',client_reference_id:c.id,subscription:x.id};st.sess.cs_test_open={status:'open',client_reference_id:c.id,subscription:null};
+ok((await anon('POST','/api/confirm',{id:'cs_test_ok'})).s===401,'confirm gosc');ok((await b('POST','/api/confirm',{id:'cs_test_ok'})).s===403&&(await b('GET','/app/sports.json')).s===402,'cudza platnosc');
+ok((await c('POST','/api/confirm',{id:'cs_test_open'})).j.pro===false&&(await c('GET','/app/sports.json')).s===402,'nieoplacona');ok((await c('POST','/api/confirm',{id:'../subscriptions/x'})).s===400,'zly identyfikator');
+ok((await c('POST','/api/confirm',{id:'cs_test_ok'})).j.pro===true&&(await c('GET','/app/sports.json')).s===200,'dostep od razu');x.status='canceled';ok((await c('POST','/api/confirm',{id:'cs_test_ok'})).j.pro===false,'stary adres po anulowaniu')}
+{const r=await hook(ev('customer.subscription.updated',{id:'sub_brak'}));ok(r.status===500&&(await r.text()).includes('resource_missing'),'powod bledu dla Stripe')}
 /* Managed Payments i Stripe Tax: nowy i powracajacy klient */
 st.subs[b.id].customer_id='cus_stary';const last=()=>decodeURIComponent(st.calls.at(-1));
 for(const[m,t,yes,no]of[['on','off','managed_payments[enabled]=true','automatic_tax'],['on','on','managed_payments[enabled]=true','automatic_tax'],['off','on','automatic_tax[enabled]=true','managed_payments'],['off','off','mode=subscription','managed_payments']]){env.STRIPE_MANAGED=m;env.STRIPE_TAX=t;ok((await b('POST','/api/checkout',{})).s===200&&last().includes(yes)&&!last().includes(no)&&last().includes('customer=cus_stary'),'platnosc '+m+t)}

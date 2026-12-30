@@ -16,10 +16,10 @@ if(!acc){conf().catch(()=>{});if(Q.has('upgrade'))note('Full access needs an act
   $('last').tBodies[0].innerHTML=r.last.map(x=>`<tr><td>${esc(x.name)}<br><span class="dim">${esc(x.label)}, ${+x.p}%</span></td><td class="${x.hit?'up':'down'}">${x.hit?'Won':'Lost'}</td></tr>`).join('')}).catch(()=>{$('picks').innerHTML='<p class="dim">Picks could not be loaded. Please refresh the page.</p>'})}
 else{let mode='in',tok=null;const F=$('f');
  const set=m=>{mode=m;$('t').textContent={in:'Log in',up:'Create account',fg:'Reset password'}[m];$('go').textContent={in:'Log in',up:'Create account',fg:'Send reset link'}[m];$('su').hidden=m!=='up';$('pwl').hidden=m==='fg';F.password.required=m!=='fg';F.age.required=F.terms.required=m==='up';F.password.autocomplete=m==='up'?'new-password':'current-password';$('sw').textContent=m==='in'?'New here? Create an account':'Already have an account? Log in';$('fg').hidden=m!=='in';$('msg').textContent=''};
- const me=async(left=0)=>{const m=await api('GET','me');if(!m.user){F.hidden=false;$('me').hidden=true;set(Q.has('new')?'up':'in');return m}
+ let paid=Q.get('paid')||'';const me=async(left=0)=>{const m=await api('GET','me');if(!m.user){F.hidden=false;$('me').hidden=true;set(Q.has('new')?'up':'in');return m}
   F.hidden=$('np').hidden=true;$('me').hidden=false;$('t').textContent='Account';$('who').textContent=m.user.email;const s=m.sub,late=s?.status==='past_due'||s?.status==='unpaid';$('plan').textContent=m.pro?'Full access':late?'Payment failed':'Free plan';
-  $('pinfo').textContent=m.pro?(s.until?(s.ending?'Ends on ':'Renews on ')+new Date(s.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.':'Active.'):late?'Update your payment method to restore full access.':left?'Payment received. Activating your access…':'Three free picks every day on the home page.';
-  $('open').hidden=!m.pro;$('buy').hidden=m.pro||late||left>0;$('portal').hidden=!s;if(left&&!m.pro)setTimeout(()=>me(left-1).catch(()=>{}),2000);return m};
+  $('pinfo').textContent=m.pro?(s.until?(s.ending?'Ends on ':'Renews on ')+new Date(s.until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.':'Active.'):late?'Update your payment method to restore full access.':left?'Payment received. Activating your access…':paid?'Payment received, but activation is taking longer than usual. Refresh this page in a few minutes. You don’t need to pay again.':'Three free picks every day on the home page.';
+  $('open').hidden=!m.pro;$('buy').hidden=m.pro||late||paid;if(m.pro&&paid){paid='';history.replaceState(null,'','/account')}$('portal').hidden=!s;if(left&&!m.pro)setTimeout(()=>me(left-1).catch(()=>{}),2000);return m};
  const enter=async t=>{await api('POST','session',{access_token:t.access_token,refresh_token:t.refresh_token,expires_in:t.expires_in});const m=await me();if(m.pro)location.href='/app/';else if(Q.has('buy'))buy($('buy'))};
  $('sw').onclick=()=>set(mode==='in'?'up':'in');$('fg').onclick=()=>set('fg');
  F.onsubmit=e=>{e.preventDefault();const email=F.email.value.trim(),password=F.password.value,back=encodeURIComponent(location.origin+'/account'+(Q.has('buy')?'?buy=1':''));busy($('go'),$('msg'),async()=>{
@@ -35,5 +35,5 @@ else{let mode='in',tok=null;const F=$('f');
  const h=new URLSearchParams(location.hash.slice(1));if(location.hash)history.replaceState(null,'',location.pathname+location.search);
  conf().catch(()=>{});(async()=>{if(h.get('error_description')){await me();note('This link has expired or was already used. Request a new one.');return}
   if(h.get('access_token')){tok={access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:h.get('expires_in')};if(h.get('type')==='recovery'){$('t').textContent='New password';$('np').hidden=false;return}await enter(tok);return}
-  await me(Q.has('paid')?15:0)})().catch(e=>note(e.message))}
+  if(/^cs_/.test(paid))await api('POST','confirm',{id:paid}).catch(()=>{});await me(paid?15:0)})().catch(e=>note(e.message))}
 }

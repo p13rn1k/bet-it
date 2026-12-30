@@ -48,9 +48,12 @@ const api={
   async 'POST checkout'(q,env,{user}){if(!user)return fail(401,'Sign in');const s=await subOf(env,user.id);if(isPro(s)||s?.status==='past_due')return fail(409,'You already have a subscription. Manage it from your account.');const o=new URL(q.url).origin;
     /* managed: Stripe jest sprzedawca i sam liczy podatki, wtedy automatic_tax i customer_update sa niedozwolone */
     const managed=env.STRIPE_MANAGED==='on',tax=!managed&&env.STRIPE_TAX==='on';
-    const base={mode:'subscription','line_items[0][price]':env.STRIPE_PRICE,'line_items[0][quantity]':1,client_reference_id:user.id,'subscription_data[metadata][user_id]':user.id,success_url:o+'/account?paid=1',cancel_url:o+'/?upgrade=1',...(managed?{'managed_payments[enabled]':'true'}:tax?{'automatic_tax[enabled]':'true'}:{})};
+    const base={mode:'subscription','line_items[0][price]':env.STRIPE_PRICE,'line_items[0][quantity]':1,client_reference_id:user.id,'subscription_data[metadata][user_id]':user.id,success_url:o+'/account?paid={CHECKOUT_SESSION_ID}',cancel_url:o+'/?upgrade=1',...(managed?{'managed_payments[enabled]':'true'}:tax?{'automatic_tax[enabled]':'true'}:{})};
     const mk=c=>stripe(env,'checkout/sessions',{...base,...(c?{customer:c,...(tax?{'customer_update[address]':'auto'}:{})}:{customer_email:user.email})});
     let r;try{r=await mk(s?.customer_id)}catch(e){if(e.code!=='resource_missing'||!s?.customer_id)throw e;r=await mk(null)}return json({url:r.url})},
+  /* powrot z platnosci: pytamy Stripe od razu, zeby dostep nie zalezal tylko od webhooka */
+  async 'POST confirm'(q,env,{user}){if(!user)return fail(401,'Sign in');const id=String((await body(q)).id||'');if(!/^cs_\w{5,200}$/.test(id))return fail(400,'Invalid session');const c=await stripe(env,'checkout/sessions/'+id);if(c.client_reference_id!==user.id)return fail(403,'Not your payment');
+    if(c.status!=='complete'||!c.subscription)return json({pro:false});await sync(env,c.subscription);return json({pro:isPro(await subOf(env,user.id))})},
   async 'POST portal'(q,env,{user}){if(!user)return fail(401,'Sign in');const s=await subOf(env,user.id);if(!s?.customer_id)return fail(404,'No subscription yet');return json({url:(await stripe(env,'billing_portal/sessions',{customer:s.customer_id,return_url:new URL(q.url).origin+'/account'})).url})},
   /* usuniecie konta: najpierw koniec platnosci, potem dane (tabele kasuja sie razem z uzytkownikiem) */
   async 'POST delete'(q,env,{user}){if(!user)return fail(401,'Sign in');if((await body(q)).confirm!==user.email)return fail(400,'Type your email to confirm');const s=await subOf(env,user.id);
@@ -58,8 +61,9 @@ const api={
     const r=await fetch(env.SUPABASE_URL+'/auth/v1/admin/users/'+user.id,{method:'DELETE',headers:{apikey:env.SUPABASE_SERVICE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_KEY}});if(!r.ok)throw new Error('usuwanie konta '+r.status);return withCk(json({ok:true}),clr)}};
 
 async function route(req,env){const u=new URL(req.url),p=u.pathname,m=req.method;
-  if(p==='/api/webhook'){if(m!=='POST')return fail(405,'POST only');const raw=await req.text();if(!await signed(env,raw,req.headers.get('stripe-signature')))return fail(400,'Bad signature');const e=JSON.parse(raw),o=e.data?.object||{};
-    const sid=/^customer\.subscription\./.test(e.type)?o.id:e.type==='checkout.session.completed'?o.subscription:null;if(sid)await sync(env,sid);return json({ok:true})}
+  if(p==='/api/webhook'){if(m!=='POST')return fail(405,'POST only');if(!env.STRIPE_WEBHOOK_SECRET)return fail(500,'STRIPE_WEBHOOK_SECRET is not set');const raw=await req.text();if(!await signed(env,raw,req.headers.get('stripe-signature')))return fail(400,'Bad signature');const e=JSON.parse(raw),o=e.data?.object||{};
+    const sid=/^customer\.subscription\./.test(e.type)?o.id:e.type==='checkout.session.completed'?o.subscription:null;/* podpis sie zgadza, wiec pyta Stripe: przyczyne bledu widac w jego panelu */
+    if(sid)try{await sync(env,sid)}catch(x){console.error(x.message);return fail(500,x.message)}return json({ok:true})}
   const ing=/^\/api\/ingest\/([a-z]+\.json)$/.exec(p);
   if(ing){if(m!=='PUT')return fail(405,'PUT only');if(!env.INGEST_KEY||!await eq(req.headers.get('authorization')||'','Bearer '+env.INGEST_KEY))return fail(401,'Unauthorized');if(![...FILES,'free.json'].includes(ing[1]))return fail(404,'Unknown file');const t=await req.text();if(!t||t.length>2e7||!/^[[{]/.test(t))return fail(400,'Invalid file');await env.DATA.put(ing[1],t);return json({ok:true})}
   const no=(env.BLOCKED_COUNTRIES||'').split(',').map(x=>x.trim()).filter(Boolean).includes(req.cf?.country||req.headers.get('cf-ipcountry')||'');

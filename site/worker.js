@@ -69,10 +69,7 @@ async function route(req,env){const u=new URL(req.url),p=u.pathname,m=req.method
     const sid=/^customer\.subscription\./.test(e.type)?o.id:e.type==='checkout.session.completed'?o.subscription:null;/* podpis sie zgadza, wiec pyta Stripe: przyczyne bledu widac w jego panelu */
     if(sid)try{await sync(env,sid)}catch(x){console.error(x.message);return fail(500,x.message)}return json({ok:true})}
   const ing=/^\/api\/ingest\/([a-z]+\.json)$/.exec(p);
-  if(ing){const base=ing[1]==='results.json';if(m!=='PUT'&&!(m==='GET'&&base))return fail(405,'PUT only');if(!env.INGEST_KEY||!await eq(req.headers.get('authorization')||'','Bearer '+env.INGEST_KEY))return fail(401,'Unauthorized');if(![...FILES,'free.json','results.json'].includes(ing[1]))return fail(404,'Unknown file');
-    /* baza wynikow: odczyt tylko dla bota, z kluczem */
-    if(m==='GET'){const t=await env.DATA.get(ing[1]);return t?new Response(t,{headers:{'content-type':'application/json','cache-control':'no-store'}}):fail(404,'No data yet')}
-    const t=await req.text();if(!t||t.length>2e7||!/^[[{]/.test(t))return fail(400,'Invalid file');await env.DATA.put(ing[1],t);return json({ok:true})}
+  if(ing){if(m!=='PUT')return fail(405,'PUT only');if(!env.INGEST_KEY||!await eq(req.headers.get('authorization')||'','Bearer '+env.INGEST_KEY))return fail(401,'Unauthorized');if(![...FILES,'free.json'].includes(ing[1]))return fail(404,'Unknown file');const t=await req.text();if(!t||t.length>2e7||!/^[[{]/.test(t))return fail(400,'Invalid file');await env.DATA.put(ing[1],t);return json({ok:true})}
   const no=(env.BLOCKED_COUNTRIES||'').split(',').map(x=>x.trim()).filter(Boolean).includes(req.cf?.country||req.headers.get('cf-ipcountry')||'');
   if(p.startsWith('/api/')){const k=m+' '+p.slice(5),h=Object.hasOwn(api,k)?api[k]:null;if(!h)return fail(404,'Not found');
     /* zadania zmieniajace dane tylko z naszej strony */

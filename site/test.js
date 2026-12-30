@@ -57,18 +57,6 @@ ok((await a('GET','/app/sports.json',null,{'cf-ipcountry':'YY'})).s===451&&(awai
 /* usuniecie konta */
 ok((await a('POST','/api/delete',{confirm:'inny'})).s===400,'potwierdzenie');ok((await a('POST','/api/delete',{confirm:'a@x.io'})).s===200&&s2.status==='canceled'&&!st.users.some(x=>x.id===a.id)&&!a.jar.at,'usuniecie');ok((await hook(ev('customer.subscription.deleted',s2))).status===200,'webhook po usunieciu konta');
 await b('POST','/api/logout',{});ok(!b.jar.at&&(await b('GET','/api/me')).j.user===null,'wylogowanie');
-/* baza wynikow: dostep tylko z kluczem */
-{const A={authorization:'Bearer ing'},p='/api/ingest/results.json';ok((await anon('GET',p,null,A)).s===404,'baza pusta');ok((await anon('PUT',p,'{"L":{"nba":{}}}')).s===401,'baza zapis bez klucza');ok((await anon('PUT',p,'{"L":{"nba":{}}}',A)).s===200,'baza zapis');ok((await anon('GET',p,null,A)).j.L.nba,'baza odczyt');
- ok((await anon('GET',p)).s===401&&(await anon('GET',p,null,{authorization:'Bearer zly'})).s===401,'baza odczyt bez klucza');ok((await anon('GET','/api/ingest/sports.json',null,A)).s===405,'odczyt innych plikow');ok(!/nba/.test((await b('GET','/app/results.json')).t),'baza nie na stronie')}
-/* zbieranie wynikow */
-{const{collect,count}=require('./collect.js'),H=36e5,t0=Date.parse('2026-12-01T12:00:00Z'),iso=t=>new Date(t).toISOString(),C=[];let now=t0,G=[{id:'m1',t:t0+2*H,s:['3','1']},{id:'m2',t:t0+30*H,s:['0','0']},{id:'px',t:t0+3*H,s:null}],left=100,boom='';
- const ev=g=>({id:g.id,commence_time:iso(g.t),home_team:'Dom',away_team:'Gosc'}),call=async p=>{C.push(p);if(boom&&p.includes(boom))throw new Error('awaria');if(p==='')return{left,j:[{key:'soccer_epl',active:true},{key:'icehockey_nhl',active:false}]};if(p==='/soccer_epl/events')return{left,j:G.filter(g=>g.t>now).map(ev)};
-  if(p==='/soccer_epl/scores?daysFrom=3'){left-=2;return{left,j:G.filter(g=>now-g.t<72*H).map(g=>({...ev(g),completed:!!g.s&&now-g.t>2*H,scores:g.s&&now>g.t?[{name:'Gosc',score:g.s[1]},{name:'Dom',score:g.s[0]}]:null}))}}throw new Error('nieznane '+p)};
- const D={};await collect(D,call,now);ok(Object.keys(D.L['eng.1'].wait).length===3&&left===100,'terminarz za darmo');now=t0+H;await collect(D,call,now);ok(C.length===2,'terminarz co 6 godzin');
- now=t0+49*H;await collect(D,call,now);ok(left===100,'przed 48 h bez platnych zapytan');now=t0+50*H;boom='scores';let e0;await collect(D,call,now).catch(e=>e0=e);ok(e0&&Object.keys(D.L['eng.1'].wait).length===3,'awaria nic nie gubi');boom='';
- await collect(D,call,now+H);const d=D.L['eng.1'].done;ok(left===98&&d.m1.slice(3).join()==='3,1'&&d.m2.slice(3).join()==='0,0','wyniki, takze 0:0, gospodarz pierwszy');ok(!('px' in D.L['eng.1'].wait)&&!d.px,'przelozony mecz znika');
- const c=C.length;await collect(D,call,now+2*H);ok(!C.slice(c).some(p=>p.includes('scores')),'nie pyta drugi raz');G.push({id:'px',t:now+20*H,s:['2','2']});now+=8*H;await collect(D,call,now);ok(D.L['eng.1'].wait.px,'nowy termin wraca');
- now+=61*H;left=11;D.left=11;await collect(D,call,now);ok(left===11,'pilnuje limitu');left=D.left=50;await collect(D,call,now);ok(count(D)===3&&left===48,'komplet')}
 /* budzik */
 await W.scheduled({},env);ok(!st.calls.some(x=>x.includes('/dispatches')),'budzik bez klucza');await W.scheduled({},{...env,GH_TOKEN:'g',GH_REPO:'a/b'});ok(st.calls.at(-1)==='POST /repos/a/b/actions/workflows/bot.yml/dispatches {"ref":"main"}','budzik');
 console.log('OK, sprawdzen: '+n)})().catch(e=>{console.log('BLAD: '+e.message,e.stack.split('\n').find(l=>/test\.js/.test(l)));process.exit(1)});

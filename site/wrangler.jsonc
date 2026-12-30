@@ -9,8 +9,8 @@
   "triggers": { "crons": ["7 * * * *"] },
   // Zwykle ustawienia. Klucze tajne (SUPABASE_SERVICE_KEY, STRIPE_KEY, STRIPE_WEBHOOK_SECRET, INGEST_KEY, GH_TOKEN) tylko przez: npx wrangler secret put NAZWA
   "vars": {
-    "SUPABASE_URL": "https://TWOJ-PROJEKT.supabase.co",
-    "SUPABASE_ANON_KEY": "",
+    "SUPABASE_URL": "https://vkhhfworxxqumayctrzy.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_TB13flOYeh8hmcF-Zhx0fg_cfy6eCHO",
     "STRIPE_PRICE": "price_1UsAlFKeCZeO4GGWX7C9MANM",
     // Managed Payments ("Let us handle it"): Stripe jest sprzedawca i rozlicza VAT. Przy "off" mozna wlaczyc STRIPE_TAX
     "STRIPE_MANAGED": "on",

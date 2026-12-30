@@ -27,7 +27,7 @@ const isPro=s=>!!s&&PRO.includes(s.status);
 /* ---- Stripe ---- */
 async function stripe(env,p,data,method){const f=new URLSearchParams();for(const[k,v]of Object.entries(data||{}))if(v!=null)f.append(k,v);
   const r=await fetch((env.STRIPE_API||'https://api.stripe.com')+'/v1/'+p,{method:method||(data?'POST':'GET'),headers:{authorization:'Bearer '+env.STRIPE_KEY,'stripe-version':'2026-04-22.dahlia','content-type':'application/x-www-form-urlencoded'},...(data?{body:f}:{})}),j=await r.json();if(!r.ok){const e=new Error('Stripe '+r.status+' '+(j.error?.code||j.error?.type));e.code=j.error?.code;throw e}return j}
-async function signed(env,raw,head){const P=(head||'').split(',').map(x=>x.split('=')),t=P.find(x=>x[0]==='t')?.[1],V=P.filter(x=>x[0]==='v1').map(x=>x[1]);if(!t||!V.length||Math.abs(Date.now()/1e3-t)>300)return false;
+async function signed(env,raw,head){const P=(head||'').split(',').map(x=>x.split('=')),t=P.find(x=>x[0]==='t')?.[1],V=P.filter(x=>x[0]==='v1').map(x=>x[1]);if(!env.STRIPE_WEBHOOK_SECRET||!t||!V.length||Math.abs(Date.now()/1e3-t)>300)return false;
   const k=await crypto.subtle.importKey('raw',enc.encode(env.STRIPE_WEBHOOK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(t+'.'+raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');for(const v of V)if(await eq(v,h))return true;return false}
 /* zdarzenia przychodza w dowolnej kolejnosci, wiec stan zawsze czytamy ze Stripe */
 async function sync(env,sid){const s=await stripe(env,'subscriptions/'+encodeURIComponent(sid)),uid=s.metadata?.user_id;if(!uid)return;const old=await subOf(env,uid);

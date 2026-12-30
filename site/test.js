@@ -24,6 +24,7 @@ ok((await anon('POST','/api/checkout',{})).s===401,'checkout gosc');ok((await a(
 ok((await a('POST','/api/checkout',{},{origin:'https://zly.test'})).s===403,'obca strona');ok((await a('POST','/api/portal',{})).s===404,'portal bez subskrypcji');
 const s=sub(a.id),ev=(t,o)=>({type:t,data:{object:o}});
 for(const bad of['',null,'t=1,v1=00',sign(JSON.stringify(ev('customer.subscription.created',s)),Math.floor(Date.now()/1e3)-900),sign(JSON.stringify(ev('customer.subscription.created',s)),undefined,'inny')])ok((await hook(ev('customer.subscription.created',s),bad??'')).status===400,'zly podpis');
+{const k=env.STRIPE_WEBHOOK_SECRET;env.STRIPE_WEBHOOK_SECRET='';const e=ev('customer.subscription.created',s);ok((await hook(e,'t='+Math.floor(Date.now()/1e3)+',v1=00')).status===400,'brak sekretu webhooka');env.STRIPE_WEBHOOK_SECRET=k}
 ok((await a('GET','/app/sports.json')).s===402,'zly podpis nic nie dal');
 ok((await hook(ev('checkout.session.completed',{subscription:s.id}))).status===200,'webhook');ok((await a('GET','/app/sports.json')).t.includes('tajne'),'dostep po platnosci');ok((await a('GET','/app/')).s===200,'aplikacja');ok((await b('GET','/app/sports.json')).s===402,'drugi uzytkownik bez dostepu');
 await a('GET','/app/sports.json');ok(a.last.headers.get('cache-control')==='private, no-store','bez pamieci podrecznej');ok((await a('POST','/api/checkout',{})).s===409,'druga subskrypcja');ok((await a('POST','/api/portal',{})).j.url.includes(s.customer),'portal');

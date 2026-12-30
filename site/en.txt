@@ -1,0 +1,239 @@
+<html lang="pl">	<html lang="en">
+Typy sportowe liczone przez bota: piłka nożna, NBA, NFL i NHL, wyniki na żywo i kupony.	Sports predictions from odds and statistics: football, NBA, NFL and NHL.
+<title>Typy sportowe	<title>Predictions
+content="Typy"	content="Predictions"
+Typy dnia	Today’s picks
+Wczytuję dane…	Loading…
+Mecz i typ, np. Arsenal over 2,5 goli	Match and bet, e.g. Arsenal over 2.5 goals
+Sprawdź szansę: wpisz mecz i rodzaj typu	Check a probability: type a match and a bet
+Szukaj zawodnika lub drużyny	Search player or team
+Jak znaleźć value	How to find value
+Zielony ruch oznacza, że rynek podniósł szansę i kurs spadł. Value jest tylko tam, gdzie Twój bukmacher nie obniżył jeszcze swojego kursu. Wpisz jego kurs, a policzę przewagę wobec aktualnej szansy.	A green move means the market now rates this outcome as more likely and the odds have dropped. There is only value where your bookmaker has not lowered its price yet. Enter its odds to see the edge against the current probability.
+W teście na piłce z lat 2022–2026, gdy szansa rosła o co najmniej 2 punkty procentowe, stary kurs dawał średnio +4,7%, a nowy, już obniżony, −4,3% (5370 typów). Samo granie za ruchem nie wystarcza. Pojedynczy value bet też często przegrywa.	In a football back-test (2022–2026), when the probability rose by at least 2 percentage points the old price returned +4.7% on average and the new, lower one −4.3% (5,370 bets). Following the move alone is not enough, and a single value bet still loses often.
+ Licz podatek 12% od stawki	 Apply 12% Polish betting tax
+Jak powstają typy	How picks are made
+Bot co godzinę pobiera mecze, statystyki i kursy. Szansę liczy z kursów po odjęciu marży (70%, przy sumie punktów w NBA i goli w NHL 80%) i z własnych statystyk (reszta).	Matches, statistics and odds are refreshed through the day. The probability combines odds without the bookmaker margin (70%, or 80% for NBA and NHL totals) with our own statistics (the rest).
+Statystyki w piłce: gole, strzały celne, siła ataku i obrony, własne boisko, forma i mecze bezpośrednie. W NBA i NHL także gra dzień po dniu. U zawodników średnie z sezonu, 10 i 5 meczów ważą 20%.	Football statistics: goals, shots on target, attack and defence strength, home advantage, form and head-to-head. NBA and NHL also include back-to-back games. For players, season, 10-game and 5-game averages weigh 20%.
+Same statystyki są w teście słabsze od kursów, dlatego kursy ważą więcej. Kontuzje i składy wpływają na szansę tylko przez kursy.	Statistics alone tested weaker than odds, so odds weigh more. Injuries and line-ups affect the probability only through the odds.
+Rożne, kartki i celne strzały nie mają kursów w źródle, więc ich szansa jest tylko ze statystyk. Tak samo mecze, na które nie ma jeszcze kursów.	We have no odds for corners, cards and shots on target, so those probabilities use statistics only. The same goes for matches without odds yet.
+Piłka: typ, którego szansa (62–82%) najbardziej przewyższa średnią ligi: wygrana, gole, BTTS, gole drużyny, rożne, kartki albo „nie przegra”. Na liście najwyżej jedna trzecia z jednej grupy.	Football: the bet whose probability (62–82%) stands out most from the league average: win, goals, BTTS, team goals, corners, cards or double chance. At most a third of the list comes from one group.
+NBA, NFL i NHL: szansa co najmniej 65%, kurs co najmniej 1,20. Typ na zawodnika: co najmniej 60% i kurs 1,25.	NBA, NFL and NHL: probability of at least 65% and odds of at least 1.20. Player picks: at least 60% and odds of 1.25.
+Kursy pochodzą z DraftKings. Porównaj je ze swoim bukmacherem. „Opłaca się od” to 100 podzielone przez szansę.	Odds shown are market reference prices. Compare them with your own bookmaker. "Fair odds" is 100 divided by the probability.
+„Nie przegra” to wygrana lub remis (1X albo X2).	"Win or draw" is a double chance bet (1X or X2).
+Test na dawnych meczach	Back-test
+Piłka, 8 lig, od 2023 roku: 76% trafionych z 2366 typów (5 najlepszych z każdego dnia), liczone obecną metodą. Kursów na rożne, kartki i gole drużyny nie było, więc zysku tych typów nie sprawdzono. Gdy model dawał na gole 65%, wchodziło 65–66%, a gdy 75%, wchodziło 75–76%.	Football, 8 leagues, since 2023: 76% of 2,366 picks were correct (top 5 of each day, current method). There were no historical odds for corners, cards and team goals, so the profitability of those bets is untested. When the model said 65% for goals, 65–66% landed; at 75%, 75–76% landed.
+Starsza wersja, z samych kursów, zwycięzcy w tym sezonie: NBA 75% z 228, NHL 71% z 97. NFL od 2019 roku: 76% z 1086.	Older odds-only version, winners this season: NBA 75% of 228, NHL 71% of 97. NFL since 2019: 76% of 1,086.
+Też z samych kursów, zawodnicy w tym sezonie, najlepsi z każdego dnia: NBA 67% z 915, NHL 77% z 750. Zawodników NFL nie dało się sprawdzić.	Also odds-only, players this season, best of each day: NBA 67% of 915, NHL 77% of 750. NFL players could not be tested.
+Test używał ostatnich kursów przed meczem, a bot typuje wcześniej, więc na żywo może być trochę gorzej.	The test used closing odds while live picks are made earlier, so live results may be slightly worse.
+Trafność to nie zysk.	Accuracy is not profit.
+ W każdym z tych testów stawianie po równo na wszystkie typy dawało stratę, około 2–4% stawek, bo tyle zabiera marża.	 Where odds were available, flat-staking every pick lost about 2–4% of stakes, because that is what the bookmaker margin takes.
+Wyniki na żywo	Live scores
+Strona pobiera je z ESPN co 30 sekund, gdy jest otwarta, i sama rozlicza typy na kuponach. Możesz to zmienić ręcznie.	Scores refresh every 30 seconds while the page is open, and bets on your slips are settled automatically. You can change a result by hand.
+Żaden typ nie jest pewny. Przed zakładem sprawdź skład i kurs. 18+	No pick is certain. Check line-ups and odds before betting. 18+ (21+ where required). Bet responsibly.
+</svg>Typy</a>	</svg>Picks</a>
+</svg>Mecze</a>	</svg>Matches</a>
+</svg>Gracze</a>	</svg>Players</a>
+</svg>Kursy</a>	</svg>Odds</a>
+</svg>Moje</a>	</svg>My bets</a>
+</svg>Wyniki</a>	</svg>Results</a>
+Szczegóły typu	Pick details
+‹ Wróć	‹ Back
+PTS:'Punkty',REB:'Zbiórki',AST:'Asysty','3PM':'Trójki',PRA:'Pkt+Zb+As',PR:'Pkt+Zb',PA:'Pkt+As',RA:'Zb+As',BLK:'Bloki',PYD:'Jardy podań',PTD:'Podania TD',CMP:'Celne podania',RUY:'Jardy biegu',CAR:'Biegi',REC:'Złapane podania',RYD:'Jardy po złapaniu',RRY:'Jardy łącznie',SOG:'Strzały',P:'Punkty',G:'Gole',A:'Asysty'	PTS:'Points',REB:'Rebounds',AST:'Assists','3PM':'Threes',PRA:'Pts+Reb+Ast',PR:'Pts+Reb',PA:'Pts+Ast',RA:'Reb+Ast',BLK:'Blocks',PYD:'Passing yards',PTD:'Passing TDs',CMP:'Completions',RUY:'Rushing yards',CAR:'Carries',REC:'Receptions',RYD:'Receiving yards',RRY:'Rush+Rec yards',SOG:'Shots on goal',P:'Points',G:'Goals',A:'Assists'
+Linia bukmachera	Bookmaker line
+Twoja linia, szansa przybliżona	Your line, approximate probability
+już trwa	in play
+return'za '+(d?`${d} ${d===1?'dzień':'dni'} ${h} godz.`:h?`${h} godz. ${m} min`	return'in '+(d?`${d}d ${h}h`:h?`${h}h ${m} min`
+Trafione ${r.dirHits} z ${r.n} meczów, ocena	Landed in ${r.dirHits} of ${r.n} games, grade
+, trafione ${b.dirHits} z ${b.n}	, landed ${b.dirHits} of ${b.n}
+średnia sezonu	season average
+>ostatnie ${r.n}<	>last ${r.n}<
+>ostatnie 5<	>last 5<
+kurs, opłaca się od 	odds, fair from 
+Obniż linię	Lower the line
+Podnieś linię	Raise the line
+Kafelki: szansa na „powyżej” linii w procentach.	Tiles show the probability of "over" the line.
+} śr.<	} avg<
+Nie udało się zapisać. Sprawdź, czy przeglądarka nie działa w trybie prywatnym.	Could not save. Check that your browser is not in private mode.
+'trafiony':x==='miss'?'nietrafiony':x==='void'?'zwrot':'czeka'	'won':x==='miss'?'lost':x==='void'?'void':'pending'
+.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł'	.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})
+n===1?'typ':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'typy':'typów'	n===1?'pick':'picks'
+Wpisz stawkę, a policzę możliwą wygraną.	Enter a stake to see the potential return.
+Uzupełnij kursy, a policzę możliwą wygraną.	Fill in the odds to see the potential return.
+Możliwa wygrana: 	Potential return: 
+${tax&&w>2280?'. Od wygranej powyżej 2280 zł może dojść jeszcze 10% podatku.':''}	
+, szansa ${esc(x.score)}	, probability ${esc(x.score)}
+<label>Kurs <input data-o	<label>Odds <input data-o
+placeholder="1,85"	placeholder="1.85"
+Kupon dla tego typu	Slip for this pick
+'Kupon '+k:'Nowy kupon '+k	'Slip '+k:'New slip '+k
+>Pojedynczo<	>Single<
+>Trafiony<	>Won<
+>Nietrafiony<	>Lost<
+>Usuń<	>Remove<
+<h2>Kupon ${n}</h2>	<h2>Slip ${n}</h2>
+'wygrany':c.st==='miss'?'przegrany':c.st==='void'?'zwrot':'czeka'	'won':c.st==='miss'?'lost':c.st==='void'?'void':'pending'
+<span class="sm">Kurs łączny</span>	<span class="sm">Total odds</span>
+Wpisz kursy typów, żeby je połączyć.	Enter the odds to combine them.
+`Brakuje kursu przy ${c.no} z ${l.length} typów, więc kurs łączny jest niepełny.`	`Odds are missing for ${c.no} of ${l.length} picks, so the total is incomplete.`
+Szansa, że wejdzie cały kupon: 	Probability of the whole slip: 
+'poniżej 1'	'under 1'
+. Opłaca się od kursu ${f(min,2)}	. Fair odds ${f(min,2)}
+, więc teraz jest <b class="down">za niski</b>	, so the current price is <b class="down">too low</b>
+Na kuponie są typy z tego samego meczu. Bukmacher zwykle nie pozwala ich połączyć w zwykłym kuponie.	This slip has picks from the same match. Bookmakers usually do not allow that in a regular parlay.
+<label>Stawka <input	<label>Stake <input
+placeholder="10"> zł</label>	placeholder="10"></label>
+ podatek 12%</label>	 12% tax</label>
+Wczytuję zapisane typy…	Loading saved picks…
+Wczytywanie trwa dłużej niż zwykle.	Loading is taking longer than usual.
+Nie udało się wczytać zapisanych typów. Otwórz aplikację ponownie.	Could not load saved picks. Please reopen the app.
+Typy zapisują się tylko na tym urządzeniu.	Your picks are saved to your account.
+Nie masz jeszcze zapisanych typów. Otwórz mecz lub zawodnika i wybierz „Dodaj do kuponu”. Kursy kolejnych typów połączą się same.	No saved picks yet. Open a match or player and choose "Add to slip". Odds are combined automatically.
+trafione typy	picks won
+wygrane kupony	slips won
+bilans przy stawce 1	balance at stake 1
+Zacznij nowy kupon	Start a new slip
+Następny typ trafi do kuponu 	The next pick goes to slip 
+Pojedyncze	Singles
+Wpisz kurs większy niż 1, np. 1,85	Enter odds above 1, e.g. 1.85
+Dodano do kuponu 	Added to slip 
+Uzupełnij kurs w zakładce Moje.	Add the odds under My bets.
+'Kurs łączny '	'Total odds '
+Bukmacher nie wystawił jeszcze kursów na zawodników.	No player odds are available yet.
+Brak takiego zawodnika w dzisiejszym zestawie.	No such player in today’s list.
+football:'Piłka nożna'	football:'Football'
+'koniec':r.s==='off'?'odwołany lub przełożony':r.s==='pre'?'zaraz się zacznie':r.clock?'trwa, '+esc(r.clock):'trwa'	'final':r.s==='off'?'cancelled or postponed':r.s==='pre'?'about to start':r.clock?'live, '+esc(r.clock):'live'
+r.s==='off'?'Mecz':	r.s==='off'?'Match':
+`Wynik ${r.hs}	`Score ${r.hs}
+`Mecz ${esc(r.h)}	`Match ${esc(r.h)}
+Nie udało się pobrać wyników. Spróbuję ponownie za chwilę.	Could not load scores. Trying again shortly.
+Na żywo</b>, trwa ${on} ${on===1?'mecz':on%10>1&&on%10<5&&(on%100<12||on%100>14)?'mecze':'meczów'}. Stan z ${new Date(last).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw'})}, odświeżam co 30 sekund.	Live</b>: ${on} ${on===1?'match':'matches'}. As of ${new Date(last).toLocaleTimeString('en-GB')}, refreshing every 30 seconds.
+Pobieram wyniki…	Loading scores…
+Teraz nic nie trwa. Najbliższy mecz: 	Nothing is live right now. Next match: 
+Trwają i zakończone	Live and finished
+Value: przewaga 	Value: edge 
+Na granicy: ${f(e*100)}%. Za mało, żeby grać.	Borderline: ${f(e*100)}%. Too small to bet.
+Brak value: −	No value: −
+<span>kurs</span>	<span>odds</span>
+<span>szansa${c.p0	<span>probability${c.p0
+value od kursu	value from odds
+Przewaga ${f(cedge(c)*100)}% bez podatku.	Edge ${f(cedge(c)*100)}% before tax.
+Najlepsze kursy z ${q.n} firm: ${q.best[c.k].map(b=>esc(b[1])+' <b>'+f(b[0],2)+'</b>').join(', ')}. Szansa: ${esc(q.src)} ${f(q.p[c.k]*100)}%. Stan z ${esc(when(q.at))}.	Best odds across ${q.n} bookmakers: ${q.best[c.k].map(b=>'<b>'+f(b[0],2)+'</b>').join(', ')}. Market probability: ${f(q.p[c.k]*100)}%. As of ${esc(when(q.at))}.
+${esc(bk[1])} miał ${f(bk[0],2)} (${esc(when(x.books.at))}). Kurs mógł się już zmienić.	One bookmaker had ${f(bk[0],2)} (${esc(when(x.books.at))}). The price may have changed.
+Kurs u Ciebie 	Your odds 
+'Na kuponie':'Do kuponu'	'On slip':'Add to slip'
+Dane bota z ${new Date(S.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',	Data from ${new Date(S.updated).toLocaleString('en-GB',{day:'numeric',month:'short',
+, kursy meczów z ${hm(kat)}	, match odds from ${hm(kat)}
+Bot ma ${h} godz. opóźnienia. 	Data is ${h} hours old. 
+Nieaktualne mogą być typy na zawodników i lista meczów.	Player picks and the match list may be out of date.
+'Kursy mogą być nieaktualne.'	'Odds may be out of date.'
+Nie udało się pobrać aktualnych kursów. Widzisz ostatnie zapisane przez bota.	Could not load current odds. Showing the last saved ones.
+Kursy DraftKings, stan z ${hm(kat||S.updated)}. Odświeżam co 5 minut.	Market odds as of ${hm(kat||S.updated)}, refreshing every 5 minutes.
+!q.on?'Porównanie bukmacherów czeka na klucz The Odds API.':q.err?({INVALID_KEY:'Klucz The Odds API jest nieprawidłowy.',DEACTIVATED_KEY:'Klucz The Odds API został wyłączony.',OUT_OF_USAGE_CREDITS:'Miesięczny limit The Odds API się skończył.'}[q.err]||'Porównanie bukmacherów chwilowo nie działa ('+q.err+').'):q.at?`Porównanie bukmacherów z ${when(q.at)}. Zostało ${q.left} zapytań w tym miesiącu.`:'Porównanie bukmacherów włączone, pierwsze kursy pojawią się wkrótce.'	!q.on||q.err?'Bookmaker comparison is temporarily unavailable.':q.at?`Bookmaker comparison from ${when(q.at)}.`:'Bookmaker comparison will appear soon.'
+Twoje value bety	Your value bets
+Kurs, który podajesz, jest wyższy, niż wynika z aktualnej szansy.	The odds you entered are higher than the current probability implies.
+Value u innych bukmacherów	Value on the market
+Kurs wyższy, niż wynika z szansy, licząc bez podatku. Sprawdź, czy Twój bukmacher daje podobny. Większość tych firm nie ma licencji w Polsce.	Prices higher than the probability implies. Check whether a bookmaker licensed in your country offers something similar.
+Największe ruchy	Biggest moves
+Szansa urosła o co najmniej 2 punkty procentowe od otwarcia. Poszukaj bukmachera ze starym kursem.	The probability has risen by at least 2 percentage points since opening. Look for a bookmaker still offering the old price.
+Żaden kurs nie ruszył się teraz wyraźnie. Zajrzyj później.	No odds have moved noticeably. Check back later.
+Ten typ jest już na kuponie	This pick is already on a slip
+Najpierw wpisz kurs swojego bukmachera	Enter your bookmaker’s odds first
+b.textContent='Na kuponie'	b.textContent='On slip'
+' p.p.'	' pp'
+{g:'Gole',c:'Rożne',k:'Kartki',s:'Celne strzały'}	{g:'Goals',c:'Corners',k:'Cards',s:'Shots on target'}
+[m&&m.hn+' over 2,5 goli',m&&m.an+' wygra',m&&m.hn+' kartki over 3,5','btts',n&&n.hn+' wygra']	[m&&m.hn+' over 2.5 goals',m&&m.an+' to win',m&&m.hn+' over 3.5 cards','btts',n&&n.hn+' to win']
+Inne pasujące mecze	Other matching games
+`<h3>Największa szansa, ${rest.length} z ${L.length}</h3>`	`<h3>Highest probability, ${rest.length} of ${L.length}</h3>`
+Tego typu nie da się policzyć w tej dyscyplinie.	This bet is not available for this sport.
+Nie znalazłem takiego meczu. Szukam w najbliższych 10 dniach: 8 lig piłkarskich, NBA, NFL i NHL.	No match found. The search covers the next 10 days: 8 football leagues, NBA, NFL and NHL.
+`${v.filter(Boolean).length} z ${v.length}`	`${v.filter(Boolean).length} of ${v.length}`
+form=l=>l.slice(-5).map(g=>g.w).join('')	form=l=>l.slice(-5).map(g=>({W:'W',R:'D',P:'L'})[g.w]).join('')
+unit=big?'Punkty':'Gole',T={1:m.hn,X:'Remis',2:m.an,'1X':m.hn+' nie przegra',X2:m.an+' nie przegra',g:unit,B:'Obie strzelą',N:'Nie obie strzelą',c:'Rożne',k:'Kartki',s:'Celne strzały'}	unit=big?'Points':'Goals',T={1:m.hn,X:'Draw',2:m.an,'1X':m.hn+' or draw',X2:m.an+' or draw',g:unit,B:'Both score',N:'Not both score',c:'Corners',k:'Cards',s:'Shots on target'}
+Opłaca się od kursu ${f(Math.ceil	Fair odds ${f(Math.ceil
+`, w DraftKings jest ${f(o,2)}`	`, market offers ${f(o,2)}`
+Na kuponie. Usuń	On slip. Remove
+Dodaj do kuponu 	Add to slip 
+'Powyżej'	'Over'
+'Poniżej'	'Under'
+'Cały mecz'	'Full match'
+<span>Linia</span>	<span>Line</span>
+Skąd ta szansa	Where this comes from
+same kursy, bez marży	odds only, no margin
+brak kursów na ten typ	no odds for this bet
+same statystyki	statistics only
+`razem, kursy ważą ${q.t==='g'?wt:w}%`:'wynik, tylko ze statystyk'	`combined, odds weigh ${q.t==='g'?wt:w}%`:'result, statistics only'
+<h3>Statystyki</h3>	<h3>Statistics</h3>
+'Prognoza: '	'Forecast: '
+Ten typ wszedł ostatnio	This bet landed recently
+Wygrane ostatnio	Recent wins
+g.w==='W').length+' z '+m.H.length	g.w==='W').length+' of '+m.H.length
+g.w==='W').length+' z '+m.A.length	g.w==='W').length+' of '+m.A.length
+Forma, 5 meczów	Form, 5 games
+unit+' zdobyte'	unit+' for'
+unit+' stracone'	unit+' against'
+'Celne strzały'	'Shots on target'
+'Celne strzały rywali'	'Opponents’ shots on target'
+'Rożne'	'Corners'
+'Rożne rywali'	'Opponents’ corners'
+'Kartki'	'Cards'
+Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} meczów ligowych. W to wygrana, R remis, P porażka, najnowszy po prawej.	Averages from the last ${Math.max(m.H.length,m.A.length)} league games. W win, D draw, L loss, newest on the right.
+Żółta i czerwona kartka liczą się po 1, bez kartek dla trenerów. U bukmachera może być inaczej. Sędzia nie jest uwzględniony.	Yellow and red cards count as 1 each, excluding staff. Your bookmaker’s rules may differ. The referee is not considered.
+ gra dzień po dniu.	 is playing back-to-back.
+Mecze bezpośrednie	Head-to-head
+Kontuzje	Injuries
+Wpływają na szansę przez kursy, statystyki ich nie liczą.	They affect the probability through the odds, not the statistics.
+Nie ma jeszcze kursów, więc ta szansa nie uwzględnia kontuzji.	There are no odds yet, so this probability ignores injuries.
+Źródło nie podaje kontuzji ani składów w piłce. Sprawdź je przed meczem.	Injury and line-up data is not available for football. Check it before the match.
+(${esc(x[1])})	(${x[1]==='nie zagra'?'out':'doubtful'})
+' ('+esc(x[1])+')'	' ('+(x[1]==='nie zagra'?'out':'doubtful')+')'
+Usunięto z Moich	Removed from My bets
+`Kurs ${f(o.odds,2)}, opłaca się od ${f(o.min,2)}`:`Opłaca się od ${f(o.min,2)}`	`Odds ${f(o.odds,2)}, fair ${f(o.min,2)}`:`Fair odds ${f(o.min,2)}`
+Brak polecanego typu	No recommended pick
+'ocena '+o.grade	'grade '+o.grade
+Szanse na wygraną	Win probabilities
+'remis'	'draw'
+W tej lidze wchodzi średnio w ${pc(p.base)}% meczów	Lands in ${pc(p.base)}% of games in this league
+<h3>Zawodnicy ${SP[k]}</h3>	<h3>${SP[k]} players</h3>
+', kurs '+f(b.odds,2)	', odds '+f(b.odds,2)
+'kurs '+f(b.odds,2)	'odds '+f(b.odds,2)
+Ogólna analiza dnia	Daily overview
+'Analiza: '	'Analysis: '
+const a=S&&S.analysis||{},nb	const a={},nb
+Brak polecanych typów w najbliższych meczach.	No recommended picks in upcoming matches.
+Mniej oczywiste	Less obvious
+Gole drużyny, BTTS, rożne i kartki, w których statystyki najmocniej odstają od średniej ligi.	Team goals, BTTS, corners and cards where the statistics stand out most from the league average.
+'Wszystkie'	'All'
+Brak nadchodzących meczów. Bot odświeża listę co godzinę.	No upcoming matches right now.
+: ostatnie ${l.length}	: last ${l.length}
+Polecany typ	Recommended pick
+'Szansa'	'Probability'
+' z kursów i statystyk':' ze statystyk'}, ocena	' from odds and statistics':' from statistics'}, grade
+minimalny kurs	fair odds
+znaleziony kurs	market odds
+prognoza ${esc(n)}	forecast ${esc(n)}
+Model ocenia ten rynek dużo wyżej niż bukmacher. Zwykle rynek wie więcej, np. o składach i kontuzjach. Nie traktuj tego jako okazji.	The model rates this much higher than the market. The market usually knows more, e.g. about line-ups and injuries. Do not treat it as a bargain.
+Średnio ${esc(m.hn)}	Average ${esc(m.hn)}
+Zielony to wygrana, żółty remis, czerwony porażka, @ to wyjazd	Green is a win, yellow a draw, red a loss, @ is away
+, * po dogrywce lub karnych	, * after overtime or penalties
+<span>od ${f(x.min,2)}	<span>fair ${f(x.min,2)}
+`Zapisany: ${N[x.stat].toLowerCase()} ${dirT(x)} ${f(+x.line)}. Usuń`	`Saved: ${N[x.stat].toLowerCase()} ${dirT(x)} ${f(+x.line)}. Remove`
+mecze:'Mecze',zawodnicy:'Zawodnicy',kursy:'Ruch kursów',moje:'Moje typy',wyniki:'Wyniki'	mecze:'Matches',zawodnicy:'Players',kursy:'Odds moves',moje:'My bets',wyniki:'Results'
+'Źródła danych: '+sp.sources.join(', ')+'.'	''
+Trafione ${ok} z ${done.length}	${ok} of ${done.length} correct
+'zawodnicy '+k.slice(2).toUpperCase()	k.slice(2).toUpperCase()+' players'
+Pierwsze wyniki pojawią się po rozegraniu meczów. Śledzone są wszystkie typy z zakładki Typy.	The first results will appear once matches are played. All picks are tracked.
+Czekają na wynik	Pending
+Rozliczone	Settled
+Nie udało się wczytać danych. Odśwież stronę.	Could not load data. Please refresh the page.
+'powyżej':'poniżej'	'over':'under'
+toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'numeric'}	toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}
+toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',	toLocaleTimeString('en-GB',{
+toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'numeric',	toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',
+toLocaleDateString('pl-PL',o)	toLocaleDateString('en-GB',o)
+const ldate=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})	const ldate=t=>new Date(t).toLocaleDateString('sv-SE')
+n.toFixed(d).replace('.',',')	n.toFixed(d)
+String(x.odds).replace('.',',')	String(x.odds)
+mem('podatek')??true	false
+<label class="tx"><input type="checkbox" id="ktx">	<label class="tx" hidden><input type="checkbox" id="ktx">
+<label><input type="checkbox" data-t	<label hidden><input type="checkbox" data-t
+${esc(p.status)}	doubtful

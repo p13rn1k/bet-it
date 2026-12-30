@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0d18"><link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;1,800&family=Barlow:wght@400;600;700&display=swap"><link rel="stylesheet" href="/style.css">
+<title>Account – Predictions</title><meta name="robots" content="noindex"></head><body data-page="account">
+<header><div class="w"><a class="logo" href="/">Predictions</a></div></header>
+<main class="w" style="max-width:560px;padding-top:20px;padding-bottom:40px"><h1 id="t">Account</h1><p class="note" id="note" hidden></p>
+<form id="f" hidden><label>Email<input type="email" name="email" autocomplete="email" required></label><label id="pwl">Password<input type="password" name="password" minlength="8" autocomplete="current-password" required></label>
+<div id="su" hidden><label class="ck"><input type="checkbox" name="age"> I am at least 18, or the legal gambling age where I live</label><label class="ck"><input type="checkbox" name="terms"> <span>I accept the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a></span></label></div>
+<button class="b" id="go">Log in</button><p class="msg" id="msg" role="status"></p><button type="button" class="lnk" id="sw">New here? Create an account</button><br><button type="button" class="lnk" id="fg">Forgot your password?</button></form>
+<form id="np" hidden><label>New password<input type="password" name="password" minlength="8" autocomplete="new-password" required></label><button class="b">Save password</button><p class="msg" id="nmsg" role="status"></p></form>
+<div id="me" hidden><p id="who" class="dim"></p><div class="price"><h2 id="plan"></h2><p id="pinfo" class="dim"></p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="b" id="open" href="/app/" hidden>Open predictions</a><button class="b" data-buy id="buy" hidden>Get full access</button><button class="b alt" id="portal" hidden>Manage subscription</button></div></div>
+<button class="lnk" id="out">Log out</button><br><button class="lnk" id="del">Delete account</button><p class="msg" id="mmsg" role="status"></p></div></main>
+<dialog id="dd"><form id="df"><h2>Delete account?</h2><p class="dim">This cancels your subscription right away and permanently deletes your account and slips.</p><label>Type your email to confirm<input type="email" name="confirm" autocomplete="off" required></label><button class="b">Delete account</button><button type="button" class="b alt" id="dc">Keep account</button><p class="msg" id="dmsg" role="status"></p></form></dialog>
+<footer><div class="w"><nav><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="https://www.gamblingtherapy.org" rel="noopener">Get help with gambling</a></nav>18+, or 21+ where required. This site gives information only. It does not take bets or hold stakes, and no pick is certain. Follow the law where you live.</div></footer>
+<script src="/site.js"></script></body></html>

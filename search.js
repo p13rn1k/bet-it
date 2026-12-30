@@ -4,7 +4,7 @@
   const norm=s=>String(s).toLowerCase().replace(/ł/g,'l').replace(/ø/g,'o').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   /* polskie i skrocone nazwy druzyn */
   const AL={barca:'barcelona',monachium:'munich',juve:'juventus',spurs:'tottenham san antonio',psg:'paris',wilki:'wolves',atletico:'atletico atleti',united:'united utd',utd:'utd united',manchester:'manchester man',man:'man manchester',lizbona:'sporting',mediolan:'milan',rzym:'roma',neapol:'napoli',marsylia:'marseille',lipsk:'leipzig',sevilla:'sevilla sevilla',sixers:'76ers',jankesi:'yankees',gladbach:'monchengladbach',bvb:'dortmund',madryt:'madrid',kolonia:'koln',brema:'bremen',turyn:'torino',walencja:'valencia',nicea:'nice',genua:'genoa',bolonia:'bologna',stuttgard:'stuttgart'};
-  const SKIP=new Set(['fc','cf','sc','ac','afc','the','de','vs','v','kontra','z','i','w','na','mecz','meczu','mecze','typ','typy','ze','do','a','czy','ile','jaka','szansa','szanse','bedzie','padnie','lub','albo','procent']);
+  const SKIP=new Set(['fc','cf','sc','ac','afc','the','de','vs','v','kontra','z','i','w','na','mecz','meczu','mecze','typ','typy','ze','do','a','czy','ile','jaka','szansa','szanse','bedzie','padnie','lub','albo','procent','to','on','target','or','and','game','match']);
   const TYPE=[['c',/^(corner\w*|rozn\w*|rog\w*)$/],['k',/^(kart\w*|card\w*|zolt\w*|yellow\w*|booking\w*)$/],['s',/^(celn\w*|strzal\w*|shot\w*|sot)$/],['g',/^(gol\w*|goal\w*|bram\w*|pkt|punkt\w*|point\w*)$/]];
   const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let p=a.length-1,q=b.length-1;while(p>=i&&q>=i&&a[p]===b[q]){p--;q--}return p-i<1&&q-i<1};
   /* 3 = cale slowo, 2 = poczatek, 1 = literowka */
@@ -14,9 +14,9 @@
     if(cut(/ (btts|obie(?: druzyny)? strzela\w*|gole? obu(?: druzyn)?|both teams(?: to)? score) /)){q.t='B';if(cut(/ (nie|no) /))q.t='N'}
     const D=cut(/ (over|powyzej|ponad|wiecej niz|under|ponizej|mniej niz)\s*(\d{1,3}(?:\.\d+)?)?(?= )/)||cut(/ ([ou+])\s?(\d{1,3}(?:\.\d+)?)(?= )/);
     if(D){q.d=/^(u|under|poni|mniej)/.test(D[1])?'u':'o';if(D[2])q.l=+D[2]}
-    if(!q.t&&!D){if(cut(/ (1x|x2) /))q.t=m[1].toUpperCase();else if(cut(/ (remis\w*|draw|x) /))q.t='X';else if(cut(/ nie przegra /))q.t='DC'}
+    if(!q.t&&!D){if(cut(/ (1x|x2) /))q.t=m[1].toUpperCase();else if(cut(/ (nie przegra|(win )?or draw|double chance|dc) /))q.t='DC';else if(cut(/ (remis\w*|draw|x) /))q.t='X'}
     let tk=s.split(/[^a-z0-9.]+/).filter(Boolean),win=-1,team=false;const out=[];
-    for(const w of tk){const y=TYPE.find(z=>z[1].test(w));if(/^strzel\w*$/.test(w)){team=true;if(!q.t&&q.d)q.t='g';continue}if(y){if(!q.t||(q.t==='g'&&y[0]!=='g'))q.t=y[0];continue}if(/^(win|wins|wygra\w*|zwyci\w*|pokona)$/.test(w)){if(!q.t)q.t='W';win=out.length;continue}
+    for(const w of tk){const y=TYPE.find(z=>z[1].test(w));if(/^(strzel\w*|scores?)$/.test(w)){team=true;if(!q.t&&q.d)q.t='g';continue}if(y){if(!q.t||(q.t==='g'&&y[0]!=='g'))q.t=y[0];continue}if(/^(win|wins|wygra\w*|zwyci\w*|pokona)$/.test(w)){if(!q.t)q.t='W';win=out.length;continue}
       if(/^\d{1,3}(\.\d+)?$/.test(w)){if(q.l==null&&('gcks'.includes(q.t||'-')||q.d||w.includes('.'))){q.l=+w;q.d=q.d||'o'}else if(!q.t&&(w==='1'||w==='2')&&!q.d)q.t=w;continue}
       if(!SKIP.has(w))out.push(w.replace(/\./g,''))}
     if(q.d&&!q.t)q.t='g';if(q.l!=null&&!q.t)q.t='g';

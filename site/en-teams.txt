@@ -1,0 +1,17 @@
+v.toFixed(d).replace('.',',')	v.toFixed(d)
+{'1':'wygra '+m.hn,'2':'wygra '+m.an,X:'remis','1X':m.hn+' nie przegra',X2:m.an+' nie przegra',O:'powyżej '+num(m.total)+' '+m.unit,U:'poniżej '+num(m.total)+' '+m.unit,B:'obie strzelą',N:'nie obie strzelą'	{'1':m.hn+' to win','2':m.an+' to win',X:'draw','1X':m.hn+' or draw',X2:m.an+' or draw',O:'over '+num(m.total)+' '+m.unit,U:'under '+num(m.total)+' '+m.unit,B:'both teams to score',N:'not both teams to score'
+{1:'wygra '+m.hn,2:'wygra '+m.an,X:'remis','1X':m.hn+' nie przegra',X2:m.an+' nie przegra',B:'obie strzelą',N:'nie obie strzelą'}	{1:m.hn+' to win',2:m.an+' to win',X:'draw','1X':m.hn+' or draw',X2:m.an+' or draw',B:'both teams to score',N:'not both teams to score'}
+(q.d==='o'?'powyżej ':'poniżej ')	(q.d==='o'?'over ':'under ')
+g:m=>m.unit==='pkt'?'punktów':'gola',c:()=>'rzutu rożnego',k:()=>'kartki',s:()=>'strzału celnego'	g:m=>m.unit,c:()=>'corners',k:()=>'cards',s:()=>'shots on target'
+{nfl:'pkt',nba:'pkt'}[L.sport]||'gola'	{nfl:'points',nba:'points'}[L.sport]||'goals'
+.length+' z '+v.length	.length+' of '+v.length
+W ostatnich meczach wchodziło: 	Landed in recent games: 
+W całej lidze wchodzi w ${Math.round(O.base*100)}% meczów, tu szansa to ${Math.round(O.p*100)}%.	League average is ${Math.round(O.base*100)}%, here the probability is ${Math.round(O.p*100)}%.
+g=>g.w==='W')+' z '+l.length	g=>g.w==='W')+' of '+l.length
+${t[0]} bez porażki w ${c(t[1],g=>g.w!=='P')} z ${t[1].length} ostatnich meczów.	${t[0]} unbeaten in ${c(t[1],g=>g.w!=='P')} of the last ${t[1].length} games.
+Wygrane w ostatnich meczach: 	Recent wins: 
+. Średnio ${m.hn}	. Average ${m.hn}
+(k==='O'?'powyżej ':'poniżej ')	(k==='O'?'over ':'under ')
+Mecze ${s} ${u}: ${m.hn} ${c(H,f)} z ${H.length}, ${m.an} ${c(A,f)} z ${A.length}. Prognoza modelu: 	Games ${s} ${u}: ${m.hn} ${c(H,f)} of ${H.length}, ${m.an} ${c(A,f)} of ${A.length}. Model forecast: 
+${k==='B'?'Obie strzeliły':'Nie obie strzeliły'}: ${m.hn} ${c(H,f)} z ${H.length}, ${m.an} ${c(A,f)} z ${A.length}.	${k==='B'?'Both scored':'Not both scored'}: ${m.hn} ${c(H,f)} of ${H.length}, ${m.an} ${c(A,f)} of ${A.length}.
+Prognoza modelu z linią rynku: ${m.hn} ${num(m.eh)}, ${m.an} ${num(m.ea)} pkt.	Model forecast with the market line: ${m.hn} ${num(m.eh)}, ${m.an} ${num(m.ea)} points.

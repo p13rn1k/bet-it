@@ -1,0 +1,6 @@
+'przerwa':(st.displayClock||'')+' min'	'half-time':(st.displayClock||'')
+return'przerwa'	return'half-time'
+sp==='nhl'?'tercja':'kwarta'	sp==='nhl'?'P':'Q'
+'dogrywka'	'overtime'
+`${n}. ${u}$	`${u}${n}$
+', zostało '+st.displayClock:', koniec'	', '+st.displayClock+' left':', end'

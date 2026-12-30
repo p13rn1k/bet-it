@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--bg:#0a0d18;--card:#141a2b;--in:#1c2438;--edge:#2c3650;--ink:#fff;--dim:#a9b4cf;--up:#4fe08d;--mid:#ffd34d;--down:#ff8f7a;--c:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}a{color:inherit}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+header .w{display:flex;align-items:center;gap:18px;min-height:76px}header a{text-decoration:none;font-weight:700}
+.logo{font:italic 800 28px/1 var(--c);margin-right:auto}
+h1,h2,h3{font-family:var(--c);font-weight:800;font-style:italic;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,9vw,84px);line-height:.95}h2{font-size:clamp(32px,5vw,46px);line-height:1}h3{font-size:25px;line-height:1.05}
+.dim{color:var(--dim)}.up{color:var(--up)}.down{color:var(--down)}.sm{font-size:15px}
+.hero{padding-top:34px;padding-bottom:26px}.hero p{max-width:56ch;font-size:19px;color:var(--dim);margin:16px 0 0}
+section{padding:34px 0}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border:0;border-radius:25px;background:#fff;color:#0a0d18;font:700 17px Barlow,sans-serif;cursor:pointer;text-decoration:none}
+.b.alt{background:var(--in);color:#fff}.b.sml{min-height:44px;padding:0 18px;font-size:16px}.b:disabled{opacity:.6;cursor:wait}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:22px}
+.pick{background:var(--card);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.art{height:104px;background-size:cover;background-position:center;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.art span{background:#0a0d18cc;border-radius:14px;padding:4px 12px;font-size:14px;font-weight:700}
+.pick>div:last-child{padding:0 18px 20px}.pct{font:italic 800 82px/.8 var(--c);margin-top:-26px;text-shadow:0 2px 18px #0a0d18}.pct i{font-size:34px}
+.pick h3{margin-top:16px}.lab{font:italic 800 21px/1.15 var(--c);margin:4px 0 10px}.pick p{margin:0;font-size:15px;color:var(--dim)}
+.more{background:var(--card);border-radius:24px;padding:22px;margin-top:14px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.more p{margin:0;flex:1 1 280px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:34px;align-items:start}
+.rec{font:italic 800 96px/.85 var(--c)}.rec small{font-size:40px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:10px 0;border-top:1px solid var(--edge);vertical-align:top}td:last-child{text-align:right;font-weight:700;padding-left:12px}
+.price{background:var(--card);border-radius:26px;padding:26px}.price b.n{font:italic 800 72px/1 var(--c)}ul{padding-left:20px;margin:14px 0 22px}li{margin:7px 0}
+footer{border-top:1px solid var(--edge);margin-top:30px;padding:26px 0 50px;font-size:15px;color:var(--dim)}footer nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+dialog{border:0;border-radius:26px;background:var(--card);color:#fff;padding:26px;width:min(440px,calc(100vw - 28px))}dialog::backdrop{background:#04060ccc}
+label{display:block;font-weight:700;margin-top:16px}input[type=email],input[type=password],input[type=text]{display:block;width:100%;height:52px;margin-top:6px;border:0;border-radius:16px;background:var(--in);color:#fff;font:600 17px Barlow,sans-serif;padding:0 16px}
+label.ck{display:flex;gap:12px;font-weight:400;font-size:15px;align-items:flex-start}label.ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--up)}
+form .b{width:100%;margin-top:20px}.lnk{background:none;border:0;color:var(--dim);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.msg{margin:14px 0 0;font-size:15px}.msg:empty{display:none}.note{background:var(--in);border-radius:18px;padding:14px 18px;margin:16px 0 0}
+.doc{max-width:760px;padding-top:20px;padding-bottom:60px}.doc h2{font-size:28px;margin-top:32px}.todo{background:#ffd34d;color:#0a0d18;padding:0 6px;border-radius:4px;font-weight:700}

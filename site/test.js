@@ -1,0 +1,49 @@
+/* Test serwera bez internetu: node site/test.js */
+const{st,sub,handle,sign}=require('./mock.js'),assert=require('assert'),O='https://site.test';
+globalThis.fetch=async(u,o={})=>{const h={};for(const[k,v]of new Headers(o.headers))h[k]=v;const[s,j]=handle(o.method||'GET',u,h,o.body==null?'':String(o.body));return new Response(j==null||s===204?null:JSON.stringify(j),{status:s})};
+const kv={},env={SUPABASE_URL:'http://sb',SUPABASE_ANON_KEY:'anon',SUPABASE_SERVICE_KEY:'service',STRIPE_API:'http://st',STRIPE_KEY:'sk_test_x',STRIPE_PRICE:'price_x',STRIPE_WEBHOOK_SECRET:'whsec_x',INGEST_KEY:'ing',PRICE_LABEL:'$7.99',BLOCKED_COUNTRIES:'XX, YY',DATA:{get:async k=>kv[k]??null,put:async(k,v)=>{kv[k]=v}},ASSETS:{fetch:async r=>new Response('ASSET '+new URL(r.url).pathname)}};
+let n=0;const ok=(c,m)=>{n++;assert(c,m)};
+(async()=>{const W=(await import('./worker.js')).default;console.error=()=>{};
+const cli=()=>{const jar={};const f=async(m,p,b,h={})=>{const r=await W.fetch(new Request(O+p,{method:m,headers:{cookie:Object.entries(jar).map(x=>x.join('=')).join('; '),...(m!=='GET'?{origin:O}:{}),...h},body:b==null?undefined:typeof b==='string'?b:JSON.stringify(b)}),env);for(const c of r.headers.getSetCookie()){const[k,v]=c.split(';')[0].split('=');ok(/HttpOnly; Secure; SameSite=Lax/.test(c),'flagi ciasteczka');if(v)jar[k]=v;else delete jar[k]}f.last=r;const t=await r.text();try{return{s:r.status,j:JSON.parse(t),t,loc:r.headers.get('location')}}catch(e){return{s:r.status,t,loc:r.headers.get('location')}}};f.jar=jar;return f};
+const join=async email=>{const c=cli(),[,g]=handle('POST','/auth/v1/signup',{},JSON.stringify({email,password:'haslo123'}));ok((await c('POST','/api/session',g)).s===200,'sesja');c.id=g.user.id;return c};
+const hook=async(e,sig)=>{const raw=JSON.stringify(e);return W.fetch(new Request(O+'/api/webhook',{method:'POST',body:raw,headers:{'stripe-signature':sig===undefined?sign(raw):sig}}),env)};
+const F=['sports.json','players.json','history.json','odds.json'],anon=cli();
+/* dane od bota */
+ok((await anon('PUT','/api/ingest/sports.json','{"a":1}')).s===401,'ingest bez klucza');ok((await anon('PUT','/api/ingest/sports.json','{"a":1}',{authorization:'Bearer zly'})).s===401,'ingest zly klucz');ok((await anon('PUT','/api/ingest/zle.json','{}',{authorization:'Bearer ing'})).s===404,'ingest inny plik');ok((await anon('PUT','/api/ingest/sports.json','<html>',{authorization:'Bearer ing'})).s===400,'ingest nie json');
+for(const f of[...F,'free.json'])ok((await anon('PUT','/api/ingest/'+f,JSON.stringify({tajne:f}),{authorization:'Bearer ing'})).s===200,'ingest '+f);
+{const k=env.INGEST_KEY;env.INGEST_KEY=undefined;ok((await anon('PUT','/api/ingest/sports.json','{}',{authorization:'Bearer undefined'})).s===401,'brak ustawionego klucza');env.INGEST_KEY=k}
+/* blokada */
+const a=await join('a@x.io'),b=await join('b@x.io');
+for(const f of F){ok((await anon('GET','/app/'+f)).s===401,'gosc '+f);const r=await a('GET','/app/'+f);ok(r.s===402&&!r.t.includes('tajne'),'darmowy '+f)}
+for(const p of['/app/','/app/index.html','/app'])ok([302].includes((await a('GET',p)).s),'strona '+p);
+for(const p of['/app/%73ports.json','/app//sports.json','/app/./sports.json','/app/sports.json/','/app/SPORTS.json','/app/sports.json?x=1','/api/../app/sports.json','/sports.json','/free.json','/api/ingest/sports.json'])ok(!(await a('GET',p)).t.includes('tajne'),'obejscie '+p);
+ok((await anon('GET','/api/free')).t.includes('free.json'),'darmowe typy dla goscia');
+ok((await anon('GET','/api/__proto__')).s===404&&(await anon('GET','/api/constructor')).s===404,'dziwne sciezki');
+/* platnosc */
+ok((await anon('POST','/api/checkout',{})).s===401,'checkout gosc');ok((await a('POST','/api/checkout',{})).j.url.includes(a.id),'checkout');ok(st.calls.at(-1).includes('subscription_data%5Bmetadata%5D%5Buser_id%5D='+a.id),'user w metadanych');
+ok((await a('POST','/api/checkout',{},{origin:'https://zly.test'})).s===403,'obca strona');ok((await a('POST','/api/portal',{})).s===404,'portal bez subskrypcji');
+const s=sub(a.id),ev=(t,o)=>({type:t,data:{object:o}});
+for(const bad of['',null,'t=1,v1=00',sign(JSON.stringify(ev('customer.subscription.created',s)),Math.floor(Date.now()/1e3)-900),sign(JSON.stringify(ev('customer.subscription.created',s)),undefined,'inny')])ok((await hook(ev('customer.subscription.created',s),bad??'')).status===400,'zly podpis');
+ok((await a('GET','/app/sports.json')).s===402,'zly podpis nic nie dal');
+ok((await hook(ev('checkout.session.completed',{subscription:s.id}))).status===200,'webhook');ok((await a('GET','/app/sports.json')).t.includes('tajne'),'dostep po platnosci');ok((await a('GET','/app/')).s===200,'aplikacja');ok((await b('GET','/app/sports.json')).s===402,'drugi uzytkownik bez dostepu');
+await a('GET','/app/sports.json');ok(a.last.headers.get('cache-control')==='private, no-store','bez pamieci podrecznej');ok((await a('POST','/api/checkout',{})).s===409,'druga subskrypcja');ok((await a('POST','/api/portal',{})).j.url.includes(s.customer),'portal');
+let me=(await a('GET','/api/me')).j;ok(me.pro&&me.sub.until&&!me.sub.ending,'me');
+s.cancel_at_period_end=true;await hook(ev('customer.subscription.updated',s));me=(await a('GET','/api/me')).j;ok(me.pro&&me.sub.ending,'wypowiedziana dziala do konca okresu');
+/* stare zdarzenie "active" po anulowaniu: liczy sie stan w Stripe */
+const oldEv=ev('customer.subscription.updated',{...s,status:'active'});s.status='canceled';await hook(ev('customer.subscription.deleted',s));await hook(oldEv);ok((await a('GET','/app/sports.json')).s===402,'po koncu brak dostepu');
+const s2=sub(a.id);await hook(ev('customer.subscription.created',s2));await hook(ev('customer.subscription.deleted',s));ok((await a('GET','/api/me')).j.pro,'stara subskrypcja nie kasuje nowej');
+s2.status='past_due';await hook(ev('customer.subscription.updated',s2));ok((await a('GET','/app/sports.json')).s===402&&(await a('POST','/api/checkout',{})).s===409,'nieudana platnosc');s2.status='active';await hook(ev('customer.subscription.updated',s2));
+st.subs[b.id]={user_id:b.id,customer_id:'cus_gone',status:'canceled'};ok((await b('POST','/api/checkout',{})).s===200,'nieistniejacy klient Stripe');
+/* sesja */
+delete a.jar.at;ok((await a('GET','/app/sports.json')).s===200&&a.jar.at,'odswiezenie sesji');a.jar.at='zly';a.jar.rt='zly';ok((await a('GET','/app/sports.json')).s===401&&!a.jar.rt,'zla sesja');
+{const[,g]=handle('POST','/auth/v1/token?grant_type=password',{},JSON.stringify({email:'a@x.io',password:'haslo123'}));await a('POST','/api/session',g);st.down=true;const r=await a('GET','/app/sports.json');ok(r.s===503&&a.jar.rt,'awaria nie wylogowuje');st.down=false}
+/* kupony */
+ok((await anon('PUT','/api/slips',[])).s===401,'kupony gosc');ok((await a('GET','/api/slips')).j.slips===null,'brak kuponow');await a('PUT','/api/slips',[{id:1}]);ok((await a('GET','/api/slips')).j.slips.length===1&&(await b('GET','/api/slips')).j.slips===null,'kupony osobno');ok((await a('PUT','/api/slips',{x:1})).s===400&&(await a('PUT','/api/slips','{')).s===400&&(await a('PUT','/api/slips','['+'1,'.repeat(6e5)+'1]')).s===413,'zle kupony');
+/* kraje */
+ok((await a('GET','/app/sports.json',null,{'cf-ipcountry':'YY'})).s===451&&(await b('POST','/api/checkout',{},{'cf-ipcountry':'XX'})).s===451&&(await b('POST','/api/checkout',{},{'cf-ipcountry':'PL'})).s===200,'kraje');ok((await a('POST','/api/portal',{},{'cf-ipcountry':'XX'})).s===200,'anulowac mozna wszedzie');
+/* usuniecie konta */
+ok((await a('POST','/api/delete',{confirm:'inny'})).s===400,'potwierdzenie');ok((await a('POST','/api/delete',{confirm:'a@x.io'})).s===200&&s2.status==='canceled'&&!st.users.some(x=>x.id===a.id)&&!a.jar.at,'usuniecie');ok((await hook(ev('customer.subscription.deleted',s2))).status===200,'webhook po usunieciu konta');
+await b('POST','/api/logout',{});ok(!b.jar.at&&(await b('GET','/api/me')).j.user===null,'wylogowanie');
+/* budzik */
+await W.scheduled({},env);ok(!st.calls.some(x=>x.includes('/dispatches')),'budzik bez klucza');await W.scheduled({},{...env,GH_TOKEN:'g',GH_REPO:'a/b'});ok(st.calls.at(-1)==='POST /repos/a/b/actions/workflows/bot.yml/dispatches {"ref":"main"}','budzik');
+console.log('OK, sprawdzen: '+n)})().catch(e=>{console.log('BLAD: '+e.message,e.stack.split('\n').find(l=>/test\.js/.test(l)));process.exit(1)});

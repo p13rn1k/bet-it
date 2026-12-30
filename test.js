@@ -28,7 +28,7 @@ const Q=()=>{};
  /* nazwy */
  for(const k in Z.SPORT){const l=N.list(k);ok(l.every(x=>N.known(k,x)===x),'nazwy '+k)}ok(N.known('esp.1','Real Sociedad')==='Real Sociedad'&&N.known('fra.1','Paris Saint Germain')==='PSG'&&N.known('nba','Portland Trail Blazers')==='Trail Blazers');
  /* rozliczanie */
- const st=(x,h,a)=>V.settle({label:'x',...x},{s:'final',hs:h,as:a});ok(st({stat:'1X'},1,1)==='hit'&&st({stat:'1'},1,1)==='miss');ok(V.settle({label:'x',stat:'1'},{s:'off'})==='void');
+ const st=(x,h,a)=>V.settle({label:'x',sport:'football',...x},{s:'final',hs:h,as:a});ok(st({stat:'1X'},1,1)==='hit'&&st({stat:'1'},1,1)==='miss'&&st({stat:'1',sport:'nfl'},1,1)==='void');ok(V.settle({label:'x',stat:'1'},{s:'off'})==='void');
  /* liga bez wynikow i bez kursow nie daje typu */
- const L={key:'nba',sport:'nba',name:'NBA',teams:{A:'A',B:'B'},old:0,results:[],fixtures:[{id:'1',home:'A',away:'B',full:['A','B'],tip:iso(t0),odds:{},line:{}}],later:[]};ok(T.all({leagues:[L]}).every(m=>!m.pick));L.fixtures[0].odds={1:1.4,2:3};const m=T.all({leagues:[L]})[0];ok(m&&Math.abs(m.z.mix.p[1]-m.z.mix.p[1])<1&&m.pick&&m.pick.p>.6&&m.pick.p<.72,'same kursy');
+ const L={key:'nba',sport:'nba',name:'NBA',teams:{A:'A',B:'B'},old:0,results:[],fixtures:[{id:'1',home:'A',away:'B',full:['A','B'],tip:iso(t0),odds:{},line:{}}],later:[]};ok(T.all({leagues:[L]}).every(m=>!m.pick));L.fixtures[0].odds={1:1.4,2:3};const m=T.all({leagues:[L]})[0];ok(m&&m.pick&&m.pick.p>.6&&m.pick.p<.72,'same kursy');
  console.log('OK, sprawdzen: '+n)})().catch(e=>{console.error(e.message,e.stack.split('\n').slice(1,4).join());process.exit(1)});

@@ -118,7 +118,6 @@ Brak value: −	No value: −
 value od kursu	value from odds
 Przewaga ${f(cedge(c)*100)}% bez podatku.	Edge ${f(cedge(c)*100)}% before tax.
 Najlepsze kursy z ${q.n} firm: ${q.best[c.k].map(b=>esc(b[1])+' <b>'+f(b[0],2)+'</b>').join(', ')}. Szansa: ${esc(q.src)} ${f(q.p[c.k]*100)}%. Stan z ${esc(when(q.at))}.	Best odds across ${q.n} bookmakers: ${q.best[c.k].map(b=>'<b>'+f(b[0],2)+'</b>').join(', ')}. Market probability: ${f(q.p[c.k]*100)}%. As of ${esc(when(q.at))}.
-${esc(bk[1])} miał ${f(bk[0],2)} (${esc(when(x.books.at))}). Kurs mógł się już zmienić.	One bookmaker had ${f(bk[0],2)} (${esc(when(x.books.at))}). The price may have changed.
 Kurs u Ciebie 	Your odds 
 'Na kuponie':'Do kuponu'	'On slip':'Add to slip'
 Dane bota z ${new Date(S.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',	Data from ${new Date(S.updated).toLocaleString('en-GB',{day:'numeric',month:'short',

@@ -12,7 +12,7 @@ const done=H.filter(x=>x.result==='hit'||x.result==='miss'),lab=x=>{const[hn,an]
 const out={day,updated:S.updated,picks:free,covered:T.all(S).filter(m=>Date.parse(m.x.tip)>NOW).length+T.all(S,true).filter(m=>Date.parse(m.x.tip)>NOW).length,record:{hit:done.filter(x=>x.result==='hit').length,n:done.length,
   last:done.filter(lab).sort((a,b)=>a.tip<b.tip?1:-1).slice(0,8).map(x=>({name:x.name,label:lab(x),p:x.score,hit:x.result==='hit',tip:x.tip}))}};
 /* wersja platna bez nazw bukmacherow: czesc nie ma licencji w krajach uzytkownikow */
-delete S.analysis;S.sources=[];S.cmp={on:S.cmp?.on,at:S.cmp?.at,err:S.cmp?.err};for(const l of S.leagues)for(const x of[...l.fixtures,...(l.later||[])]){delete x.book;if(x.cmp){x.cmp.src='';for(const k in x.cmp.best)x.cmp.best[k]=x.cmp.best[k].map(b=>[b[0]])}if(x.books)for(const k in x.books)if(k!=='at')x.books[k]=[x.books[k][0]]}
+delete S.analysis;S.sources=[];S.cmp={on:S.cmp?.on,at:S.cmp?.at,err:S.cmp?.err};for(const l of S.leagues)for(const x of[...l.fixtures,...(l.later||[])]){delete x.book;if(x.cmp){x.cmp.src='';for(const k in x.cmp.best)x.cmp.best[k]=x.cmp.best[k].map(b=>[b[0]])}delete x.books}
 module.exports={out,S};
 if(require.main===module)(async()=>{fs.writeFileSync(F,JSON.stringify(out));const{SITE_URL:U,INGEST_KEY:K}=process.env;if(!U||!K){console.log('Brak SITE_URL lub INGEST_KEY, nic nie wysylam. Darmowe typy: '+free.length);return}
   const send={'sports.json':JSON.stringify(S),'free.json':JSON.stringify(out)};for(const f of['players.json','history.json','odds.json'])send[f]=fs.readFileSync(path.join(R,f),'utf8');

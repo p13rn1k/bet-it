@@ -94,7 +94,7 @@
     const C={t:m.eh+m.ea,h:m.eh,a:m.ea};for(const s of['t','h','a'])for(const d of['o','u'])for(const l of m.sport==='nhl'?(s==='t'?[4.5,5.5,6.5,7.5]:[1.5,2.5,3.5,4.5]):OFF[m.sport][s].map(x=>Math.floor(C[s]+(d==='o'?-x:x))+.5)){const q={t:'g',s,d,l};if(s==='t'&&l===m.total)continue;const p=bet(m,q);add(s==='t'?'G':'T',{k:qk(q),q,p,min:1/p,odds:null,edge:null,label:betLabel(m,q),grade:grade(p)},q,.68)}
     return order(best)}
   /* Pelna karta meczu */
-  function match(L,F,x){const R=L.results.map(parse),q=probs(L,F,{...x,line:{...(x.line||{})}}),m={x,key:L.key,sport:L.sport,league:L.name,hn:L.teams[x.home]||x.home,an:L.teams[x.away]||x.away,unit:{nfl:'pkt',nba:'pkt'}[L.sport]||'gola',...q};
+  function match(L,F,x){const R=L.results.map(parse),q=probs(L,F,{...x,line:{...(x.line||{})}}),m={x,key:L.key,sport:L.sport,league:L.name,hn:L.teams[x.home]||x.home,an:L.teams[x.away]||x.away,unit:{nfl:'pkt',nba:'pkt'}[L.sport]||'gola',F,...q};
     m.H=last(R,x.home,10);m.A=last(R,x.away,10);for(const g of[...m.H,...m.A])g.n=L.teams[g.o]||g.o;const od=x.odds||{};m.inj=[L.inj?.[x.home]||[],L.inj?.[x.away]||[]];m.h2h=x.h2h||(L.sport==='football'?[]:R.filter(r=>(r.h===x.home&&r.a===x.away)||(r.h===x.away&&r.a===x.home)).reverse().map(r=>r.h===x.home?[r.d,1,r.hs,r.as]:[r.d,0,r.as,r.hs]));
     m.mk=Object.keys(q.p).map(k=>{const p=q.p[k],o=od[k]||null;return{k,p,min:1/p,odds:o,edge:o?p*o-1:null,label:label(k,m),grade:grade(p)}});
     /* podwojna szansa: kurs wyliczony z dwoch pojedynczych, nie znaleziony u bukmachera */
@@ -113,8 +113,10 @@
   function all(S,later){const o=[];for(const L of S.leagues){const X=(later?L.later:L.fixtures)||[];if(!X.length||L.results.length<20)continue;let F=FC.get(L);if(!F)FC.set(L,F=fit(L));for(const x of X)o.push(match(L,F,x))}return o}
   /* najlepsze typy; w pilce najwyzej 1/3 z jednej grupy, zeby nie powtarzac ciagle tego samego */
   const top=(M,n)=>{const S=M.filter(m=>m.pick).sort((a,b)=>b.pick.p-a.pick.p),c={},o=[];for(const m of S){const k=m.pick.cat;if(o.length<n&&(!k||(c[k]||0)<Math.ceil(n/3))){c[k]=(c[k]||0)+1;o.push(m)}}/* za malo meczow na limit grup: dopelnij */for(const m of S)if(o.length<n&&!o.includes(m))o.push(m);return o.sort((a,b)=>b.pick.p-a.pick.p)};
-  /* wiecej typow: wszystkie pozostale z szansa co najmniej 70%, najwyzej 2 z meczu, od najwyzszej szansy; main = mecze, ktorych glowny typ juz jest na liscie */
-  function more(M,n,main){const u=new Map(),o=[];for(const z of M.flatMap(m=>(m.cand||[]).filter(p=>p.p>=.7&&!(p===m.pick&&main.includes(m))).map(p=>({m,p}))).sort((a,b)=>b.p.p-a.p.p)){if(o.length>=n)break;const c=u.get(z.m)||0;if(c>=2)continue;u.set(z.m,c+1);o.push(z)}return o}
-  const api={more,won,bet,hit,betLabel,fair,parse,fit,probs,match,all,top,hc};
+  /* zapisany wczesniej typ x na mecz m, z aktualna szansa */
+  function saved(m,x){const ou=x.stat==='O'||x.stat==='U',q=x.q||(ou&&+x.line!==m.total?{t:'g',s:'t',d:x.stat.toLowerCase(),l:+x.line}:null),k=q?qk(q):x.stat,b=q||(ou?{t:'g',s:'t',d:x.stat.toLowerCase(),l:m.total}:{t:k});let o=m.mk.find(o=>o.k===k);
+    if(!o){const p=bet(m,b)??x.score/100;o={k,...(q?{q}:{}),p,min:1/p,odds:null,edge:null,label:x.label,grade:grade(p)};m.mk.push(o)}
+    o.cat={g:b.s==='t'?'G':'T',c:'C',k:'K'}[b.t]||CAT[k];o.base=baseOf(m.F,b);o.was=x.score;return o}
+  const api={saved,why,won,bet,hit,betLabel,fair,parse,fit,probs,match,all,top,hc};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Teams=api;
 })(typeof window!=='undefined'?window:globalThis);

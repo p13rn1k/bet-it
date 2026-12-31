@@ -13,6 +13,7 @@ Lokalnie: `node bot.js`, potem `python3 -m http.server`.
 - `compare.js` średnie kursy firm z The Odds API, które poprawiają szansę zwycięzcy; klucz tylko w Settings → Secrets → Actions jako `ODDS_API_KEY`
 - `market.js` odczyt kursów
 - `search.js` wyszukiwarka szans: rozumie wpisany mecz i typ
+- `typy.js` jedna wspólna lista typów: zapis i odczyt dla wszystkich zakładek (test: `node test.js`)
 - `teams.js` mecze, `players.js` zawodnicy, `live.js` wyniki na żywo i rozliczanie
 - `sports.json`, `players.json`, `history.json` dane zapisywane przez bota
 

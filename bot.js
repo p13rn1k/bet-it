@@ -1,5 +1,5 @@
 /* Bot: pobiera z ESPN mecze, kursy, linie na zawodnikow i wyniki, liczy typy i rozlicza poprzednie.
-   Uruchomienie: node bot.js (Node 20+). Bez kluczy i bez zewnetrznych bibliotek. Zapis: sports.json, players.json, history.json, odds.json */
+   Uruchomienie: node bot.js (Node 20+). Bez kluczy i bez zewnetrznych bibliotek. Zapis: sports.json, players.json, history.json */
 const fs=require('fs'),path=require('path'),T=require('./teams.js'),P=require('./players.js'),V=require('./live.js'),K=require('./market.js'),Q=require('./compare.js');
 const NOW=process.env.NOW?Date.parse(process.env.NOW):Date.now(),HOURS=48,FAR=240,DAY=864e5;
 const SITE='https://site.api.espn.com/apis/site/v2/sports/',CORE='https://sports.core.api.espn.com/v2/sports/',WEB='https://site.web.api.espn.com/apis/common/v3/sports/';
@@ -51,6 +51,7 @@ const ahead=x=>Date.parse(x.tip)>NOW;
 async function players(L){const out=[];for(const l of L.filter(l=>TOP[l.sport])){const raw=(await pool(l.fixtures.filter(ahead),x=>props(l,x),4)).flat();
   /* wstepna kolejnosc z samych kursow, profile pobieramy tylko dla najlepszych */
   const S=raw.map(p=>({p,b:P.best({...p,cols:Object.keys(p.mk),season:{},games:[]})})).filter(z=>z.b?.pick).sort((a,b)=>b.b.prob-a.b.prob),got=[];
+  /* najwyzej 1/3 listy z tym samym rodzajem typu, reszta na koniec kolejki */{const c={},cap=Math.ceil(TOP[l.sport]/3),late=S.filter(z=>{const k=z.b.stat+z.b.dir;c[k]=(c[k]||0)+1;return c[k]>cap});S.sort((a,b)=>late.includes(a)-late.includes(b))}
   for(let i=0;i<S.length&&got.length<TOP[l.sport]&&i<TOP[l.sport]*3;i+=5)got.push(...(await pool(S.slice(i,i+5),z=>player(l,z.p),5)).filter(Boolean));
   out.push(...got.slice(0,TOP[l.sport]))}return out}
 /* ---- mecze bezposrednie (pilka, raz na mecz) i kontuzje (NBA, NFL, NHL) ---- */
@@ -60,8 +61,6 @@ async function extras(L,old){const seen=new Map(old.flatMap(l=>[...l.fixtures,..
   x.h2h=E.filter(e=>e.statusType?.completed).map(e=>{const c=w=>e.competitors.find(z=>z.homeAway===w),h=c('home'),a=c('away'),n=h?.team.displayName===x.full[0];return h&&a&&(n||a.team.displayName===x.full[0])?[e.date.slice(0,10),n?1:0,+(n?h:a).score,+(n?a:h).score]:null}).filter(g=>g&&g[2]>=0&&g[3]>=0).sort((p,q)=>p[0]<q[0]?1:-1).slice(0,6)});
  await pool(L.filter(l=>l.sport!=='football'),async l=>{const j=await get(`${SITE}${DIR[l.sport]}${l.key}/injuries`);if(!j)return;const N={};for(const x of [...l.fixtures,...(l.later||[])]){N[x.full[0]]=x.home;N[x.full[1]]=x.away}l.inj={};
   for(const t of j.injuries||[]){const k=N[t.displayName];if(!k)continue;const g=(t.injuries||[]).filter(i=>/^(out|doubtful|questionable|day-to-day|injured reserve)$/i.test(i.status||'')).sort((a,b)=>a.date<b.date?1:-1).map(i=>[i.athlete?.displayName,/^(out|injured reserve)$/i.test(i.status)?'nie zagra':'niepewny']).filter(i=>i[0]);if(g.length)l.inj[k]=g.slice(0,12)}})}
-/* ---- historia kursow: zapis tylko przy zmianie ---- */
-function track(O,L){const live=new Set();for(const l of L)for(const x of l.fixtures){live.add(x.id);if(!ahead(x)||!x.odds||!Object.keys(x.odds).length)continue;const {1:a,X,2:b,O:o,U}=x.odds,v={1:a,X,2:b,O:o,U,T:x.line?.total},h=O[x.id]=O[x.id]||[];if(!h.length||JSON.stringify(h.at(-1)[1])!==JSON.stringify(v))h.push([Math.round(NOW/1000),v]);if(h.length>60)h.splice(1,h.length-60)}for(const k in O)if(!live.has(k))delete O[k];return O}
 /* ---- rozliczenia ---- */
 const lkey=x=>x.key||x.psport,ldir=x=>DIR[x.sport||x.psport];
 async function settle(H){const W=H.filter(x=>!x.result&&x.eid&&Date.parse(x.tip)<NOW-90*6e4),ids=[...new Map(W.map(x=>[x.eid,x])).values()];
@@ -71,9 +70,9 @@ async function settle(H){const W=H.filter(x=>!x.result&&x.eid&&Date.parse(x.tip)
 /* ---- opis dnia, zlozony z liczb ---- */
 const pc=p=>Math.round(p*100),num=(v,d=2)=>v.toFixed(d).replace('.',','),many=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
 function analysis(M,PL){const A={},SP={football:'Piłka nożna',nba:'NBA',nfl:'NFL',nhl:'NHL'},hm=t=>war(t,{weekday:'long',hour:'2-digit',minute:'2-digit'});
- for(const k in SP){const m=M.filter(x=>x.sport===k),t=T.top(m,3),p=PL.filter(x=>x.sport===k).map(p=>({p,b:P.best(p)}));if(!m.length){A[k]='W najbliższych 48 godzinach nie ma meczów.';continue}
+ for(const k in SP){const m=M.filter(x=>x.sport===k),t=T.top(m,6).slice(0,3),p=PL.filter(x=>x.sport===k).map(p=>({p,b:P.best(p)}));if(!m.length){A[k]='W najbliższych 48 godzinach nie ma meczów.';continue}
   A[k]=`${many(m.length,'mecz','mecze','meczów')} w ciągu 48 godzin, najbliższy: ${hm(m.map(x=>x.x.tip).sort()[0])}. `+(t.length?`Typ jest w ${m.filter(x=>x.pick).length} z ${m.length}. Najwyższa szansa: ${t.map(x=>`${x.hn} – ${x.an}, ${x.pick.label} (${pc(x.pick.p)}%)`).join('; ')}. `:'Żaden mecz nie ma typu z wystarczającą szansą. ')+(p.length?`Zawodnicy: najwyżej ${p[0].p.name} (${p[0].b.score}%).`:'')}
- const all=T.top(M,3);A.all=(M.length?`Bot sprawdził ${many(M.length,'mecz','mecze','meczów')} z najbliższych 48 godzin i wybrał typ w ${M.filter(x=>x.pick).length}. `:'W najbliższych 48 godzinach nie ma meczów. ')+(all.length?`Najwyższe szanse: ${all.map(x=>`${x.hn} – ${x.an}, ${x.pick.label} (${pc(x.pick.p)}%, kurs od ${num(x.pick.min)})`).join('; ')}. `:'')+'Im wyższa szansa, tym niższy kurs, więc wysoka trafność nie oznacza zysku.';
+ const all=T.top(M,6).slice(0,3);A.all=(M.length?`Bot sprawdził ${many(M.length,'mecz','mecze','meczów')} z najbliższych 48 godzin i wybrał typ w ${M.filter(x=>x.pick).length}. `:'W najbliższych 48 godzinach nie ma meczów. ')+(all.length?`Najwyższe szanse: ${all.map(x=>`${x.hn} – ${x.an}, ${x.pick.label} (${pc(x.pick.p)}%, kurs od ${num(x.pick.min)})`).join('; ')}. `:'')+'Im wyższa szansa, tym niższy kurs, więc wysoka trafność nie oznacza zysku.';
  return A}
 (async()=>{
  const old=read('sports.json',{leagues:[]}),H=read('history.json',[]);
@@ -84,9 +83,9 @@ function analysis(M,PL){const A={},SP={football:'Piłka nożna',nba:'NBA',nfl:'N
  if(M.some(m=>m.mk.some(o=>!(o.p>=0&&o.p<=1))))throw new Error('Bledna szansa w wynikach modelu');
  await settle(H);
  const has=(e,n)=>H.some(x=>x.eid===e&&x.name===n);
- for(const k of ['football','nba','nfl','nhl']){for(const m of T.top(M.filter(m=>m.sport===k),5)){const n=m.hn+' – '+m.an,o=m.pick;if(has(m.x.id,n))continue;H.push({slate:wday(m.x.tip),eid:m.x.id,sport:k,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:n,stat:o.q?o.q.t:o.k,...(o.q?{q:o.q}:{}),label:o.label[0].toUpperCase()+o.label.slice(1),line:o.q?o.q.l:o.k==='O'||o.k==='U'?m.total:null,score:pc(o.p),odds:o.odds||null,result:null,actual:null})}
-  for(const p of PL.filter(p=>p.sport===k).slice(0,5)){const b=P.best(p);if(has(p.eid,p.name))continue;H.push({slate:wday(p.tip),eid:p.eid,psport:k,league:k.toUpperCase(),name:p.name,espn:p.espn,stat:b.stat,dir:b.dir,line:b.line,score:b.score,odds:b.odds,tip:p.tip,result:null,actual:null})}}
- write('quota.json',cs);write('odds.json',track(read('odds.json',{}),L));write('sports.json',S);write('players.json',{updated:S.updated,players:PL});write('history.json',H.slice(-3000));
+ for(const k of ['football','nba','nfl','nhl']){for(const m of T.top(M.filter(m=>m.sport===k),6)){const n=m.hn+' – '+m.an,o=m.pick;if(has(m.x.id,n))continue;H.push({v:2,slate:wday(m.x.tip),eid:m.x.id,sport:k,league:m.league,key:m.key,home:m.x.home,away:m.x.away,tip:m.x.tip,name:n,stat:o.q?o.q.t:o.k,...(o.q?{q:o.q}:{}),label:o.label[0].toUpperCase()+o.label.slice(1),line:o.q?o.q.l:o.k==='O'||o.k==='U'?m.total:null,score:pc(o.p),odds:o.odds||null,result:null,actual:null})}
+  for(const p of P.top(PL.filter(p=>p.sport===k&&P.best(p).pick),5)){const b=P.best(p);if(has(p.eid,p.name))continue;H.push({v:2,slate:wday(p.tip),eid:p.eid,psport:k,league:k.toUpperCase(),name:p.name,espn:p.espn,stat:b.stat,dir:b.dir,line:b.line,score:b.score,odds:b.odds,tip:p.tip,result:null,actual:null})}}
+ write('quota.json',cs);write('sports.json',S);write('players.json',{updated:S.updated,players:PL});write('history.json',H.slice(-3000));
  console.log(cs.on?`The Odds API: dzis ${cs.used}, zostalo ${cs.left}${cs.err?', blad '+cs.err:''}`:'The Odds API: brak klucza ODDS_API_KEY');
  console.log(`Mecze ${M.length}, typy ${M.filter(m=>m.pick).length}, zawodnicy ${PL.length}, historia ${H.length}, zapytania ${calls}, bledy ${fails.length}`);fails.slice(0,5).forEach(f=>console.log(' ',f));
 })().catch(e=>{console.error(e);process.exit(1)});

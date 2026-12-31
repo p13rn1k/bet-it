@@ -16,6 +16,8 @@
     const dir=over>=.5?'over':'under',prob=Math.max(over,1-over),odds=own?null:dir==='over'?m.o:m.u,score=Math.round(prob*100),hits=vals.filter(v=>v>line).length;
     return{stat,vals,season,l10,l5,line,src:own?'own':'book',prob,odds,min:1/prob,hits,n:vals.length,over:Math.round(over*100),dir,score,grade:score>=70?'A':score>=65?'B':score>=60?'C':'D',dirHits:dir==='over'?hits:vals.filter(v=>v<line).length,pick:prob>=MIN&&(own||odds>=MINO)}}
   function best(p,own){const r=p.cols.map(k=>rate(p,k,own&&own[k])).sort((a,b)=>b.pick-a.pick||b.prob-a.prob);return r[0]}
-  const api={rate,best};
+  /* n najlepszych z listy ulozonej od najwyzszej szansy, najwyzej cap z tym samym rodzajem typu (np. asysty ponizej) */
+  function top(L,n,cap=2){const c={},o=[];for(const p of L){const b=best(p),k=b.stat+b.dir;if(o.length<n&&(c[k]||0)<cap){c[k]=(c[k]||0)+1;o.push(p)}}for(const p of L)if(o.length<n&&!o.includes(p))o.push(p);return L.filter(p=>o.includes(p))}
+  const api={rate,best,top};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Players=api;
 })(typeof window!=='undefined'?window:globalThis);

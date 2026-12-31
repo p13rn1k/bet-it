@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Typy sportowe</title>
-<meta name="description" content="Typy sportowe liczone przez bota: piłka nożna, NBA, NFL i NHL, wyniki i kupony.">
+<meta name="description" content="Typy sportowe liczone przez bota: piłka nożna, NBA, NFL i NHL, wyniki na żywo i kupony.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0a0d18">
 <meta name="apple-mobile-web-app-title" content="Typy">
@@ -192,8 +192,7 @@ dialog>div{max-width:780px;margin:auto;padding:0 16px calc(28px + env(safe-area-
 .src3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.src3 div{background:var(--in);border-radius:16px;padding:12px}.src3 b{display:block;font:italic 800 28px/1 var(--c)}.src3 span{font-size:13px;color:var(--dim);line-height:1.25;display:block;margin-top:5px}
 /* menu */
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:#1c2438;border-radius:30px;padding:6px;z-index:5;box-shadow:0 10px 34px #000a}
-nav div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-nav a[hidden]{display:none!important}
+nav div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 nav a{display:grid;place-items:center;gap:1px;padding:8px 0;border-radius:24px;color:var(--dim);text-decoration:none;font:700 14px var(--c);transition:background .2s,color .2s}
 nav a[aria-current]{background:#fff;color:#0a0d18}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -214,7 +213,7 @@ nav a[aria-current] svg{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
 <section id="t-mecze" hidden><div class="chips" id="mch"></div><div class="lv"></div><div id="gone"></div><div id="mlist"></div></section>
 <section id="t-zawodnicy" hidden><input id="q" type="search" placeholder="Szukaj zawodnika lub drużyny" aria-label="Szukaj zawodnika lub drużyny" autocomplete="off"><div class="chips" id="pch"></div><p id="note"></p><div class="chips" id="chips"></div><div id="list"></div></section>
 <section id="t-kursy" hidden><p id="kst" class="dim" style="margin-bottom:4px"></p><p id="kcm" class="sm" style="margin:0"></p><div class="chips" id="kch"></div>
-<details class="an"><summary>Jak znaleźć value</summary><p>Zielony ruch oznacza, że rynek podniósł szansę i kurs spadł. Value jest tylko tam, gdzie Twój bukmacher nie obniżył jeszcze swojego kursu. Wpisz jego kurs, a policzę przewagę wobec aktualnej szansy.<br><br>Samo granie za ruchem nie wystarcza. Pojedynczy value bet też często przegrywa.</p></details>
+<details class="an"><summary>Jak znaleźć value</summary><p>Zielony ruch oznacza, że rynek podniósł szansę i kurs spadł. Value jest tylko tam, gdzie Twój bukmacher nie obniżył jeszcze swojego kursu. Wpisz jego kurs, a policzę przewagę wobec aktualnej szansy.<br><br>W teście na piłce z lat 2022–2026, gdy szansa rosła o co najmniej 2 punkty procentowe, stary kurs dawał średnio +4,7%, a nowy, już obniżony, −4,3% (5370 typów). Samo granie za ruchem nie wystarcza. Pojedynczy value bet też często przegrywa.</p></details>
 <label class="tx"><input type="checkbox" id="ktx"> Licz podatek 12% od stawki</label><div id="klist"></div></section>
 <section id="t-moje" hidden><p id="mst" class="dim"></p><div class="lv"></div><div id="mine"></div></section>
 <section id="t-wyniki" hidden>
@@ -223,22 +222,25 @@ nav a[aria-current] svg{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
 <section class="how">
 <h2>Jak powstają typy</h2>
 <ul>
-<li>Bot pobiera mecze, kursy i wyniki z The Odds API. Szansę liczy głównie z kursów po odjęciu marży, a resztę ze statystyk.</li>
-<li>Statystyki w piłce to gole, siła ataku i obrony, własne boisko, forma i mecze bezpośrednie. Ważą do 30%, ale teraz tylko około 15%, bo między końcem września a końcem grudnia 2026 brakuje wyników. Nowe dochodzą po każdej kolejce.</li>
-<li>W NBA, NFL i NHL bot dopiero zbiera wyniki, więc na początku liczą się prawie same kursy.</li>
-<li>Kurs to środkowa wartość z wielu firm. „Opłaca się od” to 100 podzielone przez szansę.</li>
-<li>Piłka: typ, którego szansa (62–82%) najbardziej przewyższa średnią ligi: wygrana, gole, BTTS, gole drużyny albo „nie przegra”. NBA, NFL i NHL: szansa co najmniej 65%, kurs co najmniej 1,20.</li>
+<li>Bot co godzinę pobiera mecze, statystyki i kursy. Szansę liczy z kursów po odjęciu marży (70%, przy sumie punktów w NBA i goli w NHL 80%) i z własnych statystyk (reszta).</li>
+<li>Statystyki w piłce: gole, strzały celne, siła ataku i obrony, własne boisko, forma i mecze bezpośrednie. W NBA i NHL także gra dzień po dniu. U zawodników średnie z sezonu, 10 i 5 meczów ważą 20%.</li>
+<li>Same statystyki są w teście słabsze od kursów, dlatego kursy ważą więcej. Kontuzje i składy wpływają na szansę tylko przez kursy.</li>
+<li>Rożne, kartki i celne strzały nie mają kursów w źródle, więc ich szansa jest tylko ze statystyk. Tak samo mecze, na które nie ma jeszcze kursów.</li>
+<li>Piłka: typ, którego szansa (62–82%) najbardziej przewyższa średnią ligi: wygrana, gole, BTTS, gole drużyny, rożne, kartki albo „nie przegra”. Na liście najwyżej jedna trzecia z jednej grupy.</li>
+<li>NBA, NFL i NHL: szansa co najmniej 65%, kurs co najmniej 1,20. Typ na zawodnika: co najmniej 60% i kurs 1,25.</li>
+<li>Kursy pochodzą z DraftKings. Porównaj je ze swoim bukmacherem. „Opłaca się od” to 100 podzielone przez szansę.</li>
 <li>„Nie przegra” to wygrana lub remis (1X albo X2).</li>
-<li>Rożnych, kartek i statystyk zawodników nie ma, bo to źródło ich nie podaje.</li>
 </ul>
 <h2>Test na dawnych meczach</h2>
 <ul>
-<li>Same statystyki, 1207 meczów piłki z zimy z trzech sezonów: 69% trafionych, a model zapowiadał 72%. Dlatego typ jest polecany tylko wtedy, gdy są też kursy.</li>
-<li>Obecnego połączenia z kursami jeszcze nie sprawdzono na dawnych meczach. Skuteczność zobaczysz u góry tej strony.</li>
-<li><b>Trafność to nie zysk.</b> Stawianie po równo na wszystkie typy zwykle daje stratę, bo marżę zabiera bukmacher.</li>
+<li>Piłka, 8 lig, od 2023 roku: 76% trafionych z 2366 typów (5 najlepszych z każdego dnia), liczone obecną metodą. Kursów na rożne, kartki i gole drużyny nie było, więc zysku tych typów nie sprawdzono. Gdy model dawał na gole 65%, wchodziło 65–66%, a gdy 75%, wchodziło 75–76%.</li>
+<li>Starsza wersja, z samych kursów, zwycięzcy w tym sezonie: NBA 75% z 228, NHL 71% z 97. NFL od 2019 roku: 76% z 1086.</li>
+<li>Też z samych kursów, zawodnicy w tym sezonie, najlepsi z każdego dnia: NBA 67% z 915, NHL 77% z 750. Zawodników NFL nie dało się sprawdzić.</li>
+<li>Test używał ostatnich kursów przed meczem, a bot typuje wcześniej, więc na żywo może być trochę gorzej.</li>
+<li><b>Trafność to nie zysk.</b> W każdym z tych testów stawianie po równo na wszystkie typy dawało stratę, około 2–4% stawek, bo tyle zabiera marża.</li>
 </ul>
-<h2>Wyniki meczów</h2>
-<ul><li>Bot dopisuje je zwykle do pół dnia po meczu, najpóźniej po około 2 dniach, i sam rozlicza typy na kuponach. Możesz to zmienić ręcznie.</li></ul>
+<h2>Wyniki na żywo</h2>
+<ul><li>Strona pobiera je z ESPN co 30 sekund, gdy jest otwarta, i sama rozlicza typy na kuponach. Możesz to zmienić ręcznie.</li></ul>
 <p>Żaden typ nie jest pewny. Przed zakładem sprawdź skład i kurs. 18+</p>
 <p class="dim" id="src"></p>
 </section>
@@ -247,7 +249,7 @@ nav a[aria-current] svg{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
 <nav aria-label="Menu"><div>
 <a href="#typy"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.200 9.400l6.100-.8z"/></svg>Typy</a>
 <a href="#mecze"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Mecze</a>
-<a href="#zawodnicy" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/></svg>Gracze</a>
+<a href="#zawodnicy"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/></svg>Gracze</a>
 <a href="#kursy"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Kursy</a>
 <a href="#moje"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></svg>Moje</a>
 <a href="#wyniki"><svg viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-5 3 3 5-7"/></svg>Wyniki</a>
@@ -362,76 +364,94 @@ const ldate=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const mid=(m,k)=>[ldate(m.x.tip),m.key,m.x.home,m.x.away,k].join('_').normalize('NFD').replace(/[^A-Za-z0-9_-]/g,'');
 const live=m=>new Date(m.x.tip)>Date.now();
-/* Wyniki dopisuje bot (S.fin: id meczu -> [gole, gole] albo off) */
-let ML=[],H=[],LV={};
-/* rozpoczete mecze: z listy bota (do 66 godzin) oraz wszystkie z nierozliczonymi typami */
+/* Wyniki na zywo z ESPN: co 30 s, gdy strona jest na wierzchu i trwa jakis mecz */
+let ML=[],H=[],LV=mem('wyniki-espn')||{},last=0,bad=false,busy=false;
+for(const k in LV)if(!(Date.now()-LV[k].at<5*864e5))delete LV[k];
+const API='https://site.api.espn.com/apis/site/v2/sports/',DIR={football:'soccer/',nba:'basketball/',nfl:'football/',nhl:'hockey/'};
+const usday=t=>new Date(t).toLocaleDateString('sv-SE',{timeZone:'America/New_York'}).replace(/-/g,'');
+/* rozpoczete mecze: z listy bota (do 18 godzin) oraz wszystkie z nierozliczonymi typami */
 function begunEv(){const E=new Map(),add=(eid,sp,lk,tip,x)=>{const d=Date.now()-new Date(tip);if(!eid||!(d>=0&&d<10*864e5))return null;if(!E.has(eid))E.set(eid,{eid,sp,lk,tip,box:false,mine:false,...x});return E.get(eid)};
  for(const m of M)add(m.x.id,m.sport,m.key,m.x.tip,{lg:m.league,hn:m.hn,an:m.an});
  for(const [l,own] of [[B,true],[H,false]])for(const x of l){if(x.result)continue;const sp=x.sport||x.psport,e=add(x.eid,sp,x.key||x.psport,x.tip,x.label?{lg:x.league,hn:x.name.split(' – ')[0],an:x.name.split(' – ')[1]}:{lg:x.league});if(!e)continue;if(!x.label)e.box=true;if(own)e.mine=true}
  return[...E.values()]}
-const need=e=>!LV[e.eid];
-const botRes=x=>{const r=LV[x.eid],w=r&&x.label&&Live.settle(x,r);return w&&{result:w,actual:r.s==='off'?null:Live.actual(x,r)}};
-/* rozliczenie kuponow, tylko raz na typ, zeby nie cofac recznych zmian */
-function poll(){if(!D)return;let ch=false;B=B.map(x=>{if(x.result||x.auto)return x;const w=botRes(x);if(!w)return x;ch=true;return{...x,...w,auto:1}});if(ch)keep();redraw()}
-const lst=r=>r?r.s==='off'?'odwołany lub przełożony':'koniec':'czeka na wynik';
-function now(x){if(x.result||!x.eid||new Date(x.tip)>Date.now())return'';const r=LV[x.eid];return r&&r.s==='final'?`<div class="now">Wynik ${r.hs}:${r.as}</div>`:''}
-function lbar(){const q=begunEv().filter(need).length,nx=M.map(m=>m.x.tip).filter(t=>new Date(t)>Date.now()).sort()[0],t=(q?'Bot dopisuje wyniki zwykle do pół dnia po meczu. ':'')+(nx?'Najbliższy mecz: '+esc(when(nx))+'.':'');
+const need=e=>{const r=LV[e.eid];return!r||!['final','off'].includes(r.s)||(e.box&&r.s==='final'&&!r.bf)};
+/* zawodnika rozliczamy dopiero ze statystyk pobranych po koncu meczu (bf), nie z ostatnich na zywo */
+const botRes=x=>{const r=LV[x.eid];if(!r||(!x.label&&r.s==='final'&&!r.bf))return null;const w=Live.settle(x,r);return w&&{result:w,actual:w==='void'&&r.s==='off'?null:Live.actual(x,r)}};
+async function poll(){if(busy||document.hidden||!D)return;const Q=begunEv().filter(need);if(!Q.length){lbar();return}busy=true;let ok=0,err=0;const now=Date.now();
+ const jget=async u=>{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;return r.json()};
+ const G={};for(const e of Q)(G[e.sp+'|'+e.lk+'|'+usday(e.tip)]=G[e.sp+'|'+e.lk+'|'+usday(e.tip)]||[]).push(e);
+ await Promise.all(Object.entries(G).map(async([k,l])=>{const[sp,lk,d]=k.split('|');try{const j=await jget(`${API}${DIR[sp]}${lk}/scoreboard?dates=${d}&limit=300`);for(const e of l){const v=(j.events||[]).find(x=>x.id===e.eid);if(v)LV[e.eid]={...(LV[e.eid]?.box?{box:LV[e.eid].box,bf:LV[e.eid].bf}:{}),...Live.fromEvent(v,sp),at:now}}ok++}catch(x){err++}}));
+ /* statystyki zawodnikow: najpierw Twoje typy, najwyzej 6 meczow naraz */
+ const P=Q.filter(e=>e.box&&LV[e.eid]&&['live','final'].includes(LV[e.eid].s)).sort((x,y)=>y.mine-x.mine).slice(0,6);
+ await Promise.all(P.map(async e=>{try{const r=Live.fromSummary(await jget(`${API}${DIR[e.sp]}${e.lk}/summary?event=${e.eid}`),e.sp);if(r?.box)LV[e.eid]={...LV[e.eid],box:r.box,bf:r.s==='final'}}catch(x){err++}}));
+ busy=false;bad=!ok&&err>0;if(ok)last=now;mem('wyniki-espn',LV);
+ /* rozliczenie kuponow, tylko raz na typ, zeby nie cofac recznych zmian */
+ let ch=false;B=B.map(x=>{if(x.result||x.auto)return x;const w=botRes(x);if(!w)return x;ch=true;return{...x,...w,auto:1}});if(ch)keep();redraw()}
+const lst=r=>r.s==='final'?'koniec':r.s==='off'?'odwołany lub przełożony':r.s==='pre'?'zaraz się zacznie':r.clock?'trwa, '+esc(r.clock):'trwa';
+function now(x){if(x.result)return'';const r=LV[x.eid];if(!r||new Date(x.tip)>Date.now())return'';const v=x.label?null:Live.value(x,r);
+ return`<div class="now">${r.s==='pre'||r.s==='off'?'Mecz':x.q&&x.q.t!=='g'?`${QN[x.q.t]}: ${Live.qval(x,r)??'–'}`:x.label?`Wynik ${r.hs}:${r.as}`:v!=null?`${esc(N[x.stat]||x.stat)}: ${v}`:`Mecz ${esc(r.h)} ${r.hs}:${r.as} ${esc(r.a)}`} <span class="sm">(${lst(r)})</span></div>`}
+function lbar(){const E=begunEv(),on=E.filter(e=>LV[e.eid]?.s==='live').length,q=E.filter(need).length,nx=M.map(m=>m.x.tip).filter(t=>new Date(t)>Date.now()).sort()[0];
+ const t=bad?'Nie udało się pobrać wyników. Spróbuję ponownie za chwilę.':q?(last?`<b class="up">Na żywo</b>, trwa ${on} ${on===1?'mecz':on%10>1&&on%10<5&&(on%100<12||on%100>14)?'mecze':'meczów'}. Stan z ${new Date(last).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw'})}, odświeżam co 30 sekund.`:'Pobieram wyniki…'):nx?'Teraz nic nie trwa. Najbliższy mecz: '+esc(when(nx))+'.':'';
  for(const b of document.querySelectorAll('.lv')){if(!b.firstChild)b.innerHTML='<p></p>';if(b.firstChild.innerHTML!==t)b.firstChild.innerHTML=t}}
-function gone(){const E=begunEv().filter(e=>e.hn&&(!mf||e.sp===mf)&&Date.now()-new Date(e.tip)<66*36e5).sort((x,y)=>new Date(y.tip)-new Date(x.tip));
- $('gone').innerHTML=E.length?'<h2>Rozpoczęte i zakończone</h2>'+E.map(e=>{const r=LV[e.eid];return`<div class="p gm"><div class="hd">${tb(e.sp,e.tip)}<div><div class="nm">${esc(e.hn)} – ${esc(e.an)}</div><div class="sm">${esc(e.lg||'')}${`, ${lst(r)}`}</div></div><div class="sc">${r?.s==='final'?r.hs+':'+r.as:'–'}</div></div></div>`}).join(''):''}
-/* Ruch kursow: bot zapisuje kazda zmiane (odds.json) */
-let OH={},kf='',VO=mem('kursy-moje')||{};
+function gone(){const E=begunEv().filter(e=>e.hn&&(!mf||e.sp===mf)&&Date.now()-new Date(e.tip)<20*36e5).sort((x,y)=>(LV[y.eid]?.s==='live')-(LV[x.eid]?.s==='live')||new Date(y.tip)-new Date(x.tip));
+ $('gone').innerHTML=E.length?'<h2>Trwają i zakończone</h2>'+E.map(e=>{const r=LV[e.eid];return`<div class="p gm"><div class="hd">${tb(e.sp,e.tip)}<div><div class="nm">${esc(e.hn)} – ${esc(e.an)}</div><div class="sm">${esc(e.lg||'')}${r?`, <span class="${r.s==='live'?'up':''}">${lst(r)}</span>`:''}</div></div><div class="sc">${r&&(r.s==='live'||r.s==='final')?r.hs+':'+r.as:'–'}</div></div></div>`}).join(''):''}
+/* Ruch kursow: bot zapisuje kursy co godzine (odds.json), a strona dociaga aktualne z ESPN co 5 minut */
+let OH={},kf='',kat=0,kbad=false,VO=mem('kursy-moje')||{};
 const lab=(m,k)=>cap(m.mk.find(o=>o.k===k)?.label||k),pp=d=>(d>=0?'+':'−')+f(Math.abs(d)*100)+' p.p.';
+async function quotes(){if(document.hidden||!S)return;const G={};for(const l of S.leagues)for(const x of l.fixtures)if(new Date(x.tip)>Date.now()){const k=l.sport+'|'+l.key+'|'+usday(x.tip);(G[k]=G[k]||[]).push(x)}
+ const src=S;let ok=0,err=0;await Promise.all(Object.entries(G).map(async([k,l])=>{const[sp,lk,d]=k.split('|');try{const r=await fetch(`${API}${DIR[sp]}${lk}/scoreboard?dates=${d}&limit=300`,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw r.status;const j=await r.json();for(const x of l){const e=(j.events||[]).find(e=>e.id===x.id);if(!e||e.status.type.state!=='pre')continue;const q=Market.read(e);if(Object.keys(q.odds||{}).length)Object.assign(x,q)}ok++}catch(e){err++}}));
+ if(src!==S)return;kbad=!ok&&err>0;if(ok){kat=Date.now();M=Teams.all(S);redraw()}else kursy()}
 function spark(v){if(v.length<2)return'';const lo=Math.min(...v),hi=Math.max(...v),h=hi-lo||1;return`<svg viewBox="0 0 92 34" aria-hidden="true"><path d="${v.map((y,i)=>(i?'L':'M')+(i/(v.length-1)*92).toFixed(1)+' '+(31-(y-lo)/h*28).toFixed(1)).join('')}"/></svg>`}
 function verdict(c,o){if(!o)return'';const e=Market.edge(c.p,o,tax);return e>=Market.MIN?`<span class="up">Value: przewaga ${f(e*100)}%</span>`:e>=0?`<span class="mid">Na granicy: ${f(e*100)}%. Za mało, żeby grać.</span>`:`<span class="down">Brak value: −${f(-e*100)}%</span>`}
-/* najlepszy kurs z wielu firm wobec nizszej z dwoch szans; nazw firm nie pokazujemy */
-const cmpOf=c=>{const q=c.m.x.cmp;return q&&q.p[c.k]&&Date.now()-new Date(q.at)<30*36e5?q:null},cedge=c=>{const q=cmpOf(c),b=q?.best[c.k]?.[0];return b?Market.edge(Math.min(q.p[c.k],c.p),b,false):-1};
+/* porownanie firm (The Odds API): najlepszy kurs wobec nizszej z dwoch szans, Pinnacle i aktualnej z DraftKings */
+const cmpOf=c=>{const q=c.m.x.cmp;return q&&q.p[c.k]&&Date.now()-new Date(q.at)<12*36e5?q:null},cedge=c=>{const q=cmpOf(c),b=q?.best[c.k]?.[0];return b?Market.edge(Math.min(q.p[c.k],c.p),b[0],false):-1};
 function vcard(c){const m=c.m,x=m.x,id=x.id+'|'+c.k,o=VO[id]?.o,q=cmpOf(c),h=(OH[x.id]||[]).filter(s=>s[1][c.k]&&(!/[OU]/.test(c.k)||s[1].T===x.line?.total)).map(s=>s[1][c.k]);
  return`<div class="p gm vb" data-v="${esc(id)}"><div class="top"><div><div class="nm">${esc(m.hn)} – ${esc(m.an)}</div><div class="pk ${c.d>=0?'up':'down'}">${esc(lab(m,c.k))}</div><div class="sm">${esc(m.league)}, ${esc(when(x.tip))}</div></div>${spark([...(c.open?[c.open]:[]),...h,c.odds])}</div>
 <div class="mv"><div><b>${c.open?f(c.open,2)+' → ':''}${f(c.odds,2)}</b><span>kurs</span></div><div><b>${f(c.p*100)}%</b><span>szansa${c.p0!=null?', '+pp(c.d):''}</span></div><div><b class="up">${f(Math.ceil(Market.from(c.p,tax)*100-1e-9)/100,2)}</b><span>value od kursu</span></div></div>
-${q&&q.best[c.k].length?`<p class="sm" style="margin:0 0 10px">${cedge(c)>=Market.MIN?`<b class="up">Przewaga ${f(cedge(c)*100)}% bez podatku.</b> `:''}Najwyższe kursy z ${q.n} firm: ${q.best[c.k].map(b=>'<b>'+f(b,2)+'</b>').join(', ')}. Szansa według rynku ${f(q.p[c.k]*100)}%. Stan z ${esc(when(q.at))}.</p>`:''}
+${q&&q.best[c.k].length?`<p class="sm" style="margin:0 0 10px">${cedge(c)>=Market.MIN?`<b class="up">Przewaga ${f(cedge(c)*100)}% bez podatku.</b> `:''}Najlepsze kursy z ${q.n} firm: ${q.best[c.k].map(b=>esc(b[1])+' <b>'+f(b[0],2)+'</b>').join(', ')}. Szansa: ${esc(q.src)} ${f(q.p[c.k]*100)}%. Stan z ${esc(when(q.at))}.</p>`:''}
 
 <div class="r"><label>Kurs u Ciebie <input id="v-${esc(id.replace('|','-'))}" inputmode="decimal" placeholder="${f(Market.from(c.p,tax)+.05,2)}" value="${o?esc(f(o,2)):''}"></label><button data-add>${B.some(y=>y.id===mid(m,c.k))?'Na kuponie':'Do kuponu'}</button></div><p class="vd">${verdict(c,o)}</p></div>`}
 let KC=[];
-function sub(){const age=(Date.now()-new Date(S.updated))/36e5;$('sub').innerHTML=`Dane bota z ${new Date(S.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${age>8?`. <span class="mid">Bot ma ${Math.floor(age)} godz. opóźnienia, kursy mogą być nieaktualne.</span>`:''}`}
+/* kursy meczow strona dociaga sama co 5 minut; od bota zaleza nowe mecze i linie zawodnikow */
+function sub(){const age=(Date.now()-new Date(S.updated))/36e5,h=Math.floor(age);$('sub').innerHTML=`Dane bota z ${new Date(S.updated).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}${kat?`, kursy meczów z ${hm(kat)}`:''}${age>5?`. <span class="mid">Bot ma ${h} godz. opóźnienia. ${kat?'Nieaktualne mogą być typy na zawodników i lista meczów.':'Kursy mogą być nieaktualne.'}</span>`:''}`}
 function kursy(){sub();const q=document.activeElement;if(q&&$('klist').contains(q)&&q.tagName==='INPUT')return;$('ktx').checked=tax;
  for(const k in VO)if(!(Date.now()-VO[k].at<3*864e5))delete VO[k];
  KC=M.filter(live).flatMap(m=>Market.moves(m));const A=KC.filter(c=>(!kf||c.m.sport===kf)),vo=c=>VO[c.m.x.id+'|'+c.k]?.o,be=c=>{const e=cmpOf(c)?cedge(c):-1;return e<.15?e:-1};
  const mineV=A.filter(c=>vo(c)&&Market.edge(c.p,vo(c),tax)>=Market.MIN).sort((a,b)=>Market.edge(b.p,vo(b),tax)-Market.edge(a.p,vo(a),tax)),hint=A.filter(c=>!mineV.includes(c)&&be(c)>=Market.MIN).sort((a,b)=>be(b)-be(a)).slice(0,10),mv=A.filter(c=>!mineV.includes(c)&&!hint.includes(c)&&c.d>=Market.MOVE&&c.p>=.15).sort((a,b)=>b.d-a.d).slice(0,25);
- $('kst').textContent='Kurs to środkowa wartość z wielu firm. Bot odświeża go zwykle raz dziennie, przed meczami.';
- {const q=S.cmp||{};$('kcm').textContent=!q.on?'Brakuje klucza The Odds API.':q.err?({INVALID_KEY:'Klucz The Odds API jest nieprawidłowy.',DEACTIVATED_KEY:'Klucz The Odds API został wyłączony.',OUT_OF_USAGE_CREDITS:'Miesięczny limit The Odds API się skończył.'}[q.err]||'The Odds API chwilowo nie działa ('+q.err+').'):q.at?`Ostatnie kursy z ${when(q.at)}. Zostało ${q.left} zapytań w tym miesiącu.`:'Pierwsze kursy pojawią się wkrótce.'}
+ $('kst').textContent=kbad?'Nie udało się pobrać aktualnych kursów. Widzisz ostatnie zapisane przez bota.':`Kursy DraftKings, stan z ${hm(kat||S.updated)}. Odświeżam co 5 minut.`;
+ {const q=S.cmp||{};$('kcm').textContent=!q.on?'Porównanie bukmacherów czeka na klucz The Odds API.':q.err?({INVALID_KEY:'Klucz The Odds API jest nieprawidłowy.',DEACTIVATED_KEY:'Klucz The Odds API został wyłączony.',OUT_OF_USAGE_CREDITS:'Miesięczny limit The Odds API się skończył.'}[q.err]||'Porównanie bukmacherów chwilowo nie działa ('+q.err+').'):q.at?`Porównanie bukmacherów z ${when(q.at)}. Zostało ${q.left} zapytań w tym miesiącu.`:'Porównanie bukmacherów włączone, pierwsze kursy pojawią się wkrótce.'}
  $('kch').innerHTML=['',...Object.keys(SP).filter(k=>M.some(m=>m.sport===k&&live(m)))].map(k=>`<button data-f="${k}" aria-pressed="${k===kf}">${k?SP[k]:'Wszystkie'}</button>`).join('');
  const sec=(t,s,l)=>l.length?`<h2>${t}</h2><p class="sm">${s}</p>`+l.map(vcard).join(''):'';
- $('klist').innerHTML=sec('Twoje value bety','Kurs, który podajesz, jest wyższy, niż wynika z aktualnej szansy.',mineV)+sec('Value na rynku','Najwyższy kurs na rynku jest wyższy, niż wynika z szansy, licząc bez podatku. Sprawdź, czy Twój bukmacher daje podobny.',hint)+sec('Największe ruchy','Szansa urosła o co najmniej 2 punkty procentowe od otwarcia. Poszukaj bukmachera ze starym kursem.',mv)||'<div class="empty">Żaden kurs nie ruszył się teraz wyraźnie. Zajrzyj później.</div>'}
+ $('klist').innerHTML=sec('Twoje value bety','Kurs, który podajesz, jest wyższy, niż wynika z aktualnej szansy.',mineV)+sec('Value u innych bukmacherów','Kurs wyższy, niż wynika z szansy, licząc bez podatku. Sprawdź, czy Twój bukmacher daje podobny. Większość tych firm nie ma licencji w Polsce.',hint)+sec('Największe ruchy','Szansa urosła o co najmniej 2 punkty procentowe od otwarcia. Poszukaj bukmachera ze starym kursem.',mv)||'<div class="empty">Żaden kurs nie ruszył się teraz wyraźnie. Zajrzyj później.</div>'}
 const vc=el=>{const i=el.closest('[data-v]')?.dataset.v;return i&&KC.find(c=>c.m.x.id+'|'+c.k===i)};
 $('t-kursy').addEventListener('input',e=>{const t=e.target,c=vc(t);if(!c)return;const i=c.m.x.id+'|'+c.k,o=num(t.value);if(o)VO[i]={o,at:Date.now()};else delete VO[i];mem('kursy-moje',VO);t.closest('.vb').querySelector('.vd').innerHTML=verdict(c,o)});
 $('ktx').addEventListener('change',e=>{tax=e.target.checked;mem('podatek',tax);kursy();mine()});
 $('klist').addEventListener('focusout',()=>setTimeout(kursy,700));
 $('t-kursy').addEventListener('click',e=>{const g=e.target.closest('[data-f]');if(g){kf=g.dataset.f;kursy();return}const b=e.target.closest('[data-add]'),c=b&&vc(b);if(!c)return;const i=mid(c.m,c.k);if(B.some(x=>x.id===i)){toast('Ten typ jest już na kuponie');return}
  const o=VO[c.m.x.id+'|'+c.k]?.o;if(!o){toast('Najpierw wpisz kurs swojego bukmachera');return}const n=curK();put(pack(c.m,c.k,n,o));b.textContent='Na kuponie';added(n)});
+setInterval(quotes,3e5);
 function redraw(){lbar();if(!$('dlg').open)lists();mine();hist();kursy()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(poll,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();load()}});
 /* ---- wyszukiwarka: szansa dowolnego typu na dowolny mecz z najblizszych 10 dni ---- */
 const QN={g:'Gole',c:'Rożne',k:'Kartki',s:'Celne strzały'},pq=p=>p<.01?'<1':p>.99?'>99':pc(p),qcls=p=>p>=.6?'up':p>=.4?'mid':'down';
 let qs=null; /* wybrany mecz i typ: {id, q} */
 const qm=i=>M.find(m=>m.x.id===i&&live(m))||ML.find(m=>m.x.id===i&&live(m)),qkey=q=>'gcks'.includes(q.t)?[q.t,q.s,q.d,q.l].join('_'):q.t;
 const qodds=(m,q)=>q.t==='g'?q.s==='t'&&q.l===m.x.line?.total?m.x.odds?.[q.d==='o'?'O':'U']||null:null:m.x.odds?.[q.t]||null;
-const gap=m=>[...m.H,...m.A].some(g=>g.old)?' Część jest z września i z ubiegłego sezonu, bo nowsze wyniki bot dopiero zbiera.':'';
 function hints(){if($('sq').value.trim())return;$('day').hidden=false;const m=M.filter(m=>m.sport==='football'&&live(m)).sort((a,b)=>byT(a.x,b.x))[0]||ML.find(m=>m.sport==='football'&&live(m)),n=M.find(m=>m.sport==='nba'&&live(m));
- $('sr').innerHTML=`<div class="chips">${[m&&m.hn+' over 2,5 goli',m&&m.an+' wygra','btts',n&&n.hn+' wygra'].filter(Boolean).map(t=>`<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
+ $('sr').innerHTML=`<div class="chips">${[m&&m.hn+' over 2,5 goli',m&&m.an+' wygra',m&&m.hn+' kartki over 3,5','btts',n&&n.hn+' wygra'].filter(Boolean).map(t=>`<button data-ex="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}
 const qrow=h=>`<button class="p" data-h="${esc(h.m.x.id)}" data-q="${esc(JSON.stringify(h.q))}"><div class="hd">${tb(h.m.sport,h.m.x.tip)}<div><div class="nm">${esc(h.m.hn)} – ${esc(h.m.an)}</div><div class="pk">${esc(cap(Teams.betLabel(h.m,h.q)))}</div><div class="sm">${esc(h.m.league)}</div></div><div class="sc ${qcls(h.p)}">${pq(h.p)}<i>%</i></div></div></button>`;
 function look(){const t=$('sq').value.trim();if(!t){hints();return}$('day').hidden=true;const A=[...M,...ML].filter(live),r=Search.find(t,A);
  let m=qs&&qm(qs.id),L=r.hits;if(!m&&L.length&&!r.byType){m=L[0].m;qs={id:m.x.id,q:L[0].q}}if(!m)qs=null;
  const rest=L.filter(h=>!m||h.m.x.id!==m.x.id).slice(0,12);
  $('sr').innerHTML=(m?panel(m,qs.q):'')+(rest.length?(m?'<h3>Inne pasujące mecze</h3>':`<h3>Największa szansa, ${rest.length} z ${L.length}</h3>`)+rest.map(qrow).join(''):'')||
-  `<div class="empty">${r.none?'Tego typu nie da się policzyć. Rożnych, kartek i strzałów źródło nie podaje, a np. remisu nie ma w NBA.':'Nie znalazłem takiego meczu. Szukam w najbliższych 10 dniach: 8 lig piłkarskich, NBA, NFL i NHL.'}</div>`}
+  `<div class="empty">${r.none?'Tego typu nie da się policzyć w tej dyscyplinie.':'Nie znalazłem takiego meczu. Szukam w najbliższych 10 dniach: 8 lig piłkarskich, NBA, NFL i NHL.'}</div>`}
 function panel(m,q){const p=Teams.bet(m,q),ps=Teams.bet(m,q,'stat'),po=m.z.odds?Teams.bet(m,q,'odds'):null,o=qodds(m,q),G='gcks'.includes(q.t),fb=m.sport==='football',big=m.sport==='nba'||m.sport==='nfl',b=(k,v,t,on)=>`<button data-c="${k}" data-v="${v}" aria-pressed="${on}">${esc(t)}</button>`,
   av=(l,i,k)=>{const v=l.map(g=>i==='g'?[g.f,g.g]:g[i]).filter(Boolean);return v.length?f(v.reduce((s,x)=>s+x[k],0)/v.length):'–'},own=(l,h)=>{const v=l.map(g=>Teams.hit(g,q,q.s==='t'||(q.s==='h')===h)).filter(x=>x!=null);return v.length?`${v.filter(Boolean).length} z ${v.length}`:'–'},
   form=l=>l.slice(-5).map(g=>g.w).join('')||'–',row=(n,a,c)=>`<tr><td>${n}</td><td>${a}</td><td>${c}</td></tr>`,unit=big?'Punkty':'Gole',T={1:m.hn,X:'Remis',2:m.an,'1X':m.hn+' nie przegra',X2:m.an+' nie przegra',g:unit,B:'Obie strzelą',N:'Nie obie strzelą',c:'Rożne',k:'Kartki',s:'Celne strzały'},
-  pr=q.t==='c'||q.t==='k'||q.t==='s'?m.ex[q.t]:[m.eh,m.ea],inj=m.inj.map((l,i)=>l.length?`<p class="sm"><b>${esc(i?m.an:m.hn)}:</b> ${l.map(x=>esc(x[0])+' ('+esc(x[1])+')').join(', ')}</p>`:'').join(''),w=Math.round(m.ww*100),wt=Math.round(m.wt*100);
+  pr=q.t==='c'||q.t==='k'||q.t==='s'?m.ex[q.t]:[m.eh,m.ea],inj=m.inj.map((l,i)=>l.length?`<p class="sm"><b>${esc(i?m.an:m.hn)}:</b> ${l.map(x=>esc(x[0])+' ('+esc(x[1])+')').join(', ')}</p>`:'').join(''),w={football:70,nba:70,nfl:70,nhl:70}[m.sport],wt={football:70,nba:80,nfl:70,nhl:80}[m.sport];
  const on=B.some(y=>y.id===mid(m,qkey(q)));
  return`<div class="main" id="qp"><h2>${esc(m.hn)} – ${esc(m.an)}</h2><div class="sm">${esc(m.league)}, ${esc(when(m.x.tip))}</div>
-${dial(pc(p),pq(p)+'<small>%</small>',qcls(p))}<div class="rk"><b>${esc(cap(Teams.betLabel(m,q)))}</b><span class="dim">Opłaca się od kursu ${f(Math.ceil(100/p-1e-9)/100,2)}${o?`, średnio na rynku jest ${f(o,2)}`:''}</span></div>
+${dial(pc(p),pq(p)+'<small>%</small>',qcls(p))}<div class="rk"><b>${esc(cap(Teams.betLabel(m,q)))}</b><span class="dim">Opłaca się od kursu ${f(Math.ceil(100/p-1e-9)/100,2)}${o?`, w DraftKings jest ${f(o,2)}`:''}</span></div>
 <button class="sv${on?' on':''}" data-c="add">${on?'Na kuponie. Usuń':'Dodaj do kuponu '+curK()}</button>
 <div class="ctl"><div class="chips">${Search.types(m).map(t=>b('t',t,T[t],t===q.t)).join('')}</div>${G?`<div class="chips">${b('d','o','Powyżej',q.d==='o')}${b('d','u','Poniżej',q.d==='u')}${b('s','t','Cały mecz',q.s==='t')}${b('s','h',m.hn,q.s==='h')}${b('s','a',m.an,q.s==='a')}</div><div class="line"><span>Linia</span><button data-c="l" data-v="-1" aria-label="Obniż linię">−</button><output>${f(q.l)}</output><button data-c="l" data-v="1" aria-label="Podnieś linię">+</button></div>`:''}</div>
 <h3>Skąd ta szansa</h3><div class="src3"><div><b>${po!=null?pq(po)+'%':'–'}</b><span>${po!=null?'same kursy, bez marży':'brak kursów na ten typ'}</span></div><div><b>${pq(ps)}%</b><span>same statystyki</span></div><div><b class="${qcls(p)}">${pq(p)}%</b><span>${po!=null?`razem, kursy ważą ${q.t==='g'?wt:w}%`:'wynik, tylko ze statystyk'}</span></div></div>
@@ -439,7 +459,7 @@ ${dial(pc(p),pq(p)+'<small>%</small>',qcls(p))}<div class="rk"><b>${esc(cap(Team
 ${row('Prognoza: '+(QN[q.t]&&q.t!=='g'?QN[q.t]:unit).toLowerCase(),f(pr[0]),f(pr[1]))}${G||q.t==='B'||q.t==='N'?row('Ten typ wszedł ostatnio',own(m.H,true),own(m.A,false)):row('Wygrane ostatnio',m.H.filter(g=>g.w==='W').length+' z '+m.H.length,m.A.filter(g=>g.w==='W').length+' z '+m.A.length)}
 ${row('Forma, 5 meczów',form(m.H),form(m.A))}${row(unit+' zdobyte',av(m.H,'g',0),av(m.A,'g',0))}${row(unit+' stracone',av(m.H,'g',1),av(m.A,'g',1))}
 ${fb&&m.ex?row('Celne strzały',av(m.H,'s',0),av(m.A,'s',0))+row('Celne strzały rywali',av(m.H,'s',1),av(m.A,'s',1))+row('Rożne',av(m.H,'c',0),av(m.A,'c',0))+row('Rożne rywali',av(m.H,'c',1),av(m.A,'c',1))+row('Kartki',av(m.H,'k',0),av(m.A,'k',0)):''}</tbody></table>
-<p class="sm" style="margin:8px 0 0">Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} znanych meczów ligowych.${gap(m)} W to wygrana, R remis, P porażka, najnowszy po prawej.${q.t==='k'?' Żółta i czerwona kartka liczą się po 1, bez kartek dla trenerów. U bukmachera może być inaczej. Sędzia nie jest uwzględniony.':''}${m.b2?` ${esc(m.b2>0?m.hn:m.an)} gra dzień po dniu.`:''}</p>
+<p class="sm" style="margin:8px 0 0">Średnie z ostatnich ${Math.max(m.H.length,m.A.length)} meczów ligowych. W to wygrana, R remis, P porażka, najnowszy po prawej.${q.t==='k'?' Żółta i czerwona kartka liczą się po 1, bez kartek dla trenerów. U bukmachera może być inaczej. Sędzia nie jest uwzględniony.':''}${m.b2?` ${esc(m.b2>0?m.hn:m.an)} gra dzień po dniu.`:''}</p>
 ${m.h2h.length?`<h3>Mecze bezpośrednie</h3><table class="cmp"><tbody>${m.h2h.slice(0,6).map(g=>`<tr><td>${esc(g[0].split('-').reverse().join('.'))}</td><td>${esc(g[1]?m.hn:m.an)} ${g[1]?g[2]+':'+g[3]:g[3]+':'+g[2]} ${esc(g[1]?m.an:m.hn)}</td></tr>`).join('')}</tbody></table>`:''}
 ${inj?`<h3>Kontuzje</h3>${inj}<p class="sm">${po!=null?'Wpływają na szansę przez kursy, statystyki ich nie liczą.':'Nie ma jeszcze kursów, więc ta szansa nie uwzględnia kontuzji.'}</p>`:fb?'<p class="sm">Źródło nie podaje kontuzji ani składów w piłce. Sprawdź je przed meczem.</p>':''}</div>`}
 $('sq').addEventListener('input',()=>{qs=null;look()});
@@ -469,16 +489,16 @@ function home(R){const a=S&&S.analysis||{},nb=R.filter(up),ks=Object.keys(SP).fi
   ...Object.keys(SP).flatMap(k=>nb.filter(p=>p.sport===k).slice(0,2)).map(p=>{const b=X.best(p,own[p.name]);return{t:p.tip,h:hcard(`data-n="${esc(p.name)}"`,p.sport,p.tip,b.score+'<small>%</small>',esc(p.name),pline(b),b.dir==='over'?'up':'down',`${pside(p)}${b.odds?', kurs '+f(b.odds,2):''}, trafione ${b.dirHits} z ${b.n}`)}})].sort((x,y)=>new Date(x.t)-new Date(y.t)).slice(0,8).map(x=>x.h).join('');
  $('ana').innerHTML=an('Ogólna analiza dnia',a.all);
  const sec=(k,t,c,at)=>({at:at||'9',h:`<div class="sh"><div class="sb art a-${k}"><h2>${t}</h2></div>${an('Analiza: '+t,a[k])}${c}</div>`});
- $('top').innerHTML=[...ks.map(k=>{const t=tp[k],P=R.filter(p=>p.sport===k&&up(p)).slice(0,3).sort(byT);return sec(k,SP[k],(t.map(mcard).join('')||'<div class="empty">Brak polecanych typów w najbliższych meczach.</div>')+(k==='football'?(l=>l.length?`<h3>Mniej oczywiste</h3><p class="sm" style="margin:0 0 10px">Gole drużyny i BTTS, w których szansa najmocniej odstaje od średniej ligi.</p>`+l.map(scard).join(''):'')(Teams.side(M.filter(m=>m.sport==='football'&&live(m)&&!t.includes(m)),5)):'')+pls(R,k),[...t.map(m=>m.x.tip),...P.map(p=>p.tip)].sort()[0])}),
+ $('top').innerHTML=[...ks.map(k=>{const t=tp[k],P=R.filter(p=>p.sport===k&&up(p)).slice(0,3).sort(byT);return sec(k,SP[k],(t.map(mcard).join('')||'<div class="empty">Brak polecanych typów w najbliższych meczach.</div>')+(k==='football'?(l=>l.length?`<h3>Mniej oczywiste</h3><p class="sm" style="margin:0 0 10px">Gole drużyny, BTTS, rożne i kartki, w których statystyki najmocniej odstają od średniej ligi.</p>`+l.map(scard).join(''):'')(Teams.side(M.filter(m=>m.sport==='football'&&live(m)&&!t.includes(m)),5)):'')+pls(R,k),[...t.map(m=>m.x.tip),...P.map(p=>p.tip)].sort()[0])}),
   ].sort((x,y)=>x.at<y.at?-1:x.at>y.at?1:0).map(x=>x.h).join('');
  $('mch').innerHTML=['',...Object.keys(SP).filter(k=>M.some(m=>m.sport===k))].map(k=>`<button data-k="${k}" aria-pressed="${k===mf}">${k?SP[k]:'Wszystkie'}</button>`).join('');
- gone();$('mlist').innerHTML=M.filter(m=>(!mf||m.sport===mf)&&live(m)).sort((x,y)=>x.x.tip<y.x.tip?-1:x.x.tip>y.x.tip?1:0).map((m,i,l)=>(i&&ldate(l[i-1].x.tip)===ldate(m.x.tip)?'':`<h2>${esc(cap(day(ldate(m.x.tip),{weekday:'long',day:'numeric',month:'long'})))}</h2>`)+mcard(m)).join('')||'<div class="empty">Brak nadchodzących meczów.</div>'}
-function form(n,l,sp){return !l.length?`<div class="fr"><h3>${esc(n)}</h3><p class="sm">Bot dopiero zbiera wyniki tej drużyny.</p></div>`:`<div class="fr"><h3>${esc(n)}: ostatnie ${l.length}</h3><div class="fg">${[...l].reverse().map(g=>`<div class="${g.w}"><b>${g.f}:${g.g}${g.ot?'*':''}</b><span>${g.home?'':'@ '}${esc(g.o)}</span></div>`).join('')}</div></div>`}
+ gone();$('mlist').innerHTML=M.filter(m=>(!mf||m.sport===mf)&&live(m)).sort((x,y)=>x.x.tip<y.x.tip?-1:x.x.tip>y.x.tip?1:0).map((m,i,l)=>(i&&ldate(l[i-1].x.tip)===ldate(m.x.tip)?'':`<h2>${esc(cap(day(ldate(m.x.tip),{weekday:'long',day:'numeric',month:'long'})))}</h2>`)+mcard(m)).join('')||'<div class="empty">Brak nadchodzących meczów. Bot odświeża listę co godzinę.</div>'}
+function form(n,l,sp){return `<div class="fr"><h3>${esc(n)}: ostatnie ${l.length}</h3><div class="fg">${[...l].reverse().map(g=>`<div class="${g.w}"><b>${g.f}:${g.g}${g.ot?'*':''}</b><span>${g.home?'':'@ '}${esc(g.o)}</span></div>`).join('')}</div></div>`}
 function mbody(m){const o=m.mk.find(x=>x.k===mk),av=(l,k)=>l.length?f(l.reduce((s,g)=>s+g[k],0)/l.length):'–',big=o.edge!=null&&o.edge>.12;
  return `<div class="main">${dial(pc(o.p),pc(o.p)+'<small>%</small>',o.p>=.55?'up':o.p>=.4?'mid':'down')}<div class="rk"><b>${esc(cap(o.label))}</b><span class="dim">${m.pick&&m.pick.k===o.k?'Polecany typ':'Szansa'}${m.z.odds&&!/^[ckt]_/.test(o.k)?' z kursów i statystyk':' ze statystyk'}, ocena ${o.grade}</span></div>
 <div class="nums"><div><b>${f(o.min,2)}</b><span>minimalny kurs</span></div><div><b>${o.odds?f(o.odds,2):'–'}</b><span>znaleziony kurs</span></div>${[[m.eh,m.hn],[m.ea,m.an]].map(([v,n])=>`<div><b>${v==null?'–':f(v)}</b><span>prognoza ${esc(n)}</span></div>`).join('')}</div>
 ${big?'<p class="warn">Model ocenia ten rynek dużo wyżej niż bukmacher. Zwykle rynek wie więcej, np. o składach i kontuzjach. Nie traktuj tego jako okazji.</p>':''}${m.x.note?`<p class="warn">${esc(m.x.note)}</p>`:''}${m.pick&&m.pick.k===o.k?`<p class="why">${esc(m.why)}</p>`:''}
-${form(m.hn,m.H,m.sport)}${form(m.an,m.A,m.sport)}<p class="sm" style="margin:12px 0 0">${`Średnio ${esc(m.hn)} ${av(m.H,'f')}:${av(m.H,'g')}, ${esc(m.an)} ${av(m.A,'f')}:${av(m.A,'g')}. Zielony to wygrana, żółty remis, czerwony porażka, @ to wyjazd`}${gap(m)?'.'+gap(m).slice(0,-1):''}${[...m.H,...m.A].some(g=>g.ot)?', * po dogrywce lub karnych':''}.</p></div>
+${form(m.hn,m.H,m.sport)}${form(m.an,m.A,m.sport)}<p class="sm" style="margin:12px 0 0">${`Średnio ${esc(m.hn)} ${av(m.H,'f')}:${av(m.H,'g')}, ${esc(m.an)} ${av(m.A,'f')}:${av(m.A,'g')}. Zielony to wygrana, żółty remis, czerwony porażka, @ to wyjazd`}${[...m.H,...m.A].some(g=>g.ot)?', * po dogrywce lub karnych':''}.</p></div>
 <button class="sv" id="msv"></button><div class="grid">${m.mk.map(x=>`<button data-o="${x.k}" aria-pressed="${x.k===mk}"><span>${esc(cap(x.label))}</span><b class="${x.p>=.6?'up':x.p>=.4?'mid':'down'}">${pc(x.p)}%</b><span>od ${f(x.min,2)}</span></button>`).join('')}</div>`}
 function mfoot(){const b=$('msv');if(!b)return;const on=B.some(y=>y.id===mid(mc,mk));b.className='sv'+(on?' on':'');b.textContent=on?'Na kuponie. Usuń':'Dodaj do kuponu '+curK()}
 function mshow(){const k=mid(mc,'');if($('dh').dataset.k!==k){$('dh').dataset.k=k;$('dh').innerHTML=banner(mc.sport,mc.x.tip,esc(mc.hn)+'<br>'+esc(mc.an),split(mc))}$('db').innerHTML=mbody(mc);mfoot()}
@@ -507,8 +527,7 @@ function tab(){const t=T[location.hash.slice(1)]?location.hash.slice(1):'typy';i
  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
 addEventListener('hashchange',tab);
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();if(location.hash!==a.hash)location.hash=a.hash;tab()}});
-function start(sp,pp,h){D=pp;H=h;S=sp;LV=Object.fromEntries(Object.entries(sp.fin||{}).map(([i,v])=>[i,v[0]==='off'?{s:'off'}:{s:'final',hs:v[0],as:v[1]}]));
- /* zakladka zawodnikow tylko wtedy, gdy sa dane */document.querySelector('nav a[href="#zawodnicy"]').hidden=!pp.players.length;M=Teams.all(sp);ML=Teams.all(sp,true);KEY='linie-'+ldate(Date.now());try{own=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+function start(sp,pp,h){D=pp;H=h;S=sp;M=Teams.all(sp);ML=Teams.all(sp,true);KEY='linie-'+ldate(Date.now());try{own=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
  if(!D.players.some(p=>p.sport===pf))pf=D.players[0]?.sport||'nba';
  sub();
  mine();$('src').textContent='Źródła danych: '+sp.sources.join(', ')+'.';lists();
@@ -516,7 +535,7 @@ function start(sp,pp,h){D=pp;H=h;S=sp;LV=Object.fromEntries(Object.entries(sp.fi
 function hist(){/* typy bota rozliczamy od razu na stronie, bot zapisze to samo przy nastepnym uruchomieniu */
  H=H.map(x=>x.result?x:{...x,...botRes(x)});const h=H;
  const done=h.filter(x=>x.result==='hit'||x.result==='miss'),ok=done.filter(x=>x.result==='hit').length;
- const okn=done.filter(x=>x.v===2&&x.result==='hit').length,olds=done.filter(x=>x.v!==2),nw=done.filter(x=>x.v===2);$('rec').innerHTML=(nw.length?dial(Math.round(okn/nw.length*100),Math.round(okn/nw.length*100)+'<small>%</small>','up')+`Trafione ${okn} z ${nw.length} (${Math.round(okn/nw.length*100)}%). `+[...Object.keys(SP),'p-nba','p-nfl','p-nhl'].map(k=>{const g=nw.filter(x=>(x.psport?'p-'+x.psport:x.sport)===k);return g.length?`${k[1]==='-'?'zawodnicy '+k.slice(2).toUpperCase():SP[k]} ${g.filter(x=>x.result==='hit').length}/${g.length}`:''}).filter(Boolean).join(', ')+'.':'Pierwsze wyniki pojawią się po rozegraniu meczów. Śledzone są wszystkie typy z zakładki Typy.')+(olds.length?`<br><span class="dim">Poprzednia wersja bota, inna metoda: ${olds.filter(x=>x.result==='hit').length} z ${olds.length}.</span>`:'');
+ $('rec').innerHTML=done.length?dial(Math.round(ok/done.length*100),Math.round(ok/done.length*100)+'<small>%</small>','up')+`Trafione ${ok} z ${done.length} (${Math.round(ok/done.length*100)}%). `+[...Object.keys(SP),'p-nba','p-nfl','p-nhl'].map(k=>{const g=done.filter(x=>(x.psport?'p-'+x.psport:x.sport)===k);return g.length?`${k[1]==='-'?'zawodnicy '+k.slice(2).toUpperCase():SP[k]} ${g.filter(x=>x.result==='hit').length}/${g.length}`:''}).filter(Boolean).join(', ')+'.':'Pierwsze wyniki pojawią się po rozegraniu meczów. Śledzone są wszystkie typy z zakładki Typy.';
  const at=x=>tipOf(x)||x.slate+'T23:59:00Z',row=x=>`<div class="rw"><b>${tipOf(x)?hm(tipOf(x)):'–'}</b><div><div class="nm">${esc(x.name)}</div><div class="sm">${txt(x)}</div>${now(x)}</div><span class="st ${rc(x.result)}">${rt(x.result)}${x.actual!=null?' '+esc(x.actual):''}</span></div>`;
  /* czekajace od najblizszego, rozliczone od najnowszego */
  const days=l=>l.map((x,i)=>{const d=ldate(at(x));return(i&&ldate(at(l[i-1]))===d?'':`<h3>${esc(cap(day(d,{weekday:'long',day:'numeric',month:'long'})))}</h3>`)+row(x)}).join('');
@@ -531,7 +550,7 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return
 let stamp='';
 /* dane bota: przy starcie, po powrocie na strone i co 10 minut; nie przerywamy otwartego okna ani wpisywania */
 async function load(){if($('dlg').open||/INPUT|SELECT/.test(document.activeElement?.tagName||''))return;
- try{const[oh,sp,pp,h]=await Promise.all([get('odds.json').catch(()=>({})),get('sports.json'),{players:[]},get('history.json').catch(()=>[])]);if(sp.updated===stamp)return;stamp=sp.updated;OH=oh;start(sp,pp,h);kursy();poll()}catch(e){if(!D)$('sub').textContent='Nie udało się wczytać danych. Odśwież stronę.'}}
+ try{const[oh,sp,pp,h]=await Promise.all([get('odds.json').catch(()=>({})),get('sports.json'),get('players.json').catch(()=>({players:[]})),get('history.json').catch(()=>[])]);if(sp.updated===stamp)return;stamp=sp.updated;OH=oh;kat=0;start(sp,pp,h);kursy();poll();quotes()}catch(e){if(!D)$('sub').textContent='Nie udało się wczytać danych. Odśwież stronę.'}}
 B=loc();load();setInterval(()=>{if(!document.hidden)load()},6e5);
 }
 </script>

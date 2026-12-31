@@ -1,8 +1,8 @@
 name: Bot i strona
 on:
   schedule:
-    # dane zmieniaja sie najwyzej kilka razy dziennie (limit The Odds API), wiec bot probuje raz na godzine, a krok "swieze" przepuszcza go co ok. 2 godziny
-    - cron: '23 * * * *'
+    # GitHub pomija wiekszosc uruchomien z harmonogramu, wiec probujemy co 15 minut; krok "swieze" pilnuje, zeby bot dzialal najwyzej co ok. 40 minut
+    - cron: '8,23,38,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,7 +20,7 @@ jobs:
       - id: swieze
         name: Czy dane sa swieze
         if: github.event_name == 'schedule'
-        run: node -e "const m=(Date.now()-Date.parse(require('./sports.json').updated))/6e4;console.log('dane sprzed '+Math.round(m)+' min');if(m<100)require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'pomin=1\n')"
+        run: node -e "const m=(Date.now()-Date.parse(require('./sports.json').updated))/6e4;console.log('dane sprzed '+Math.round(m)+' min');if(m<40)require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'pomin=1\n')"
       - run: node bot.js
         if: steps.swieze.outputs.pomin != '1'
         env: {ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}'}
@@ -29,16 +29,14 @@ jobs:
         run: |
           git config user.name "typy-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sports.json stan.json history.json odds.json
+          git add sports.json players.json history.json odds.json quota.json
+          if [ -f site-free.json ]; then git add site-free.json; fi
           git diff --cached --quiet || (git commit -m "Dane bota" && git pull --rebase && git push)
-      # na strone ida tylko pliki, ktorych strona uzywa
-      - if: steps.swieze.outputs.pomin != '1'
-        run: mkdir _site && cp -r index.html art icon.png manifest.webmanifest market.js search.js players.js teams.js live.js sports.json history.json odds.json _site/
       - uses: actions/configure-pages@v5
         if: steps.swieze.outputs.pomin != '1'
       - uses: actions/upload-pages-artifact@v3
         if: steps.swieze.outputs.pomin != '1'
-        with: {path: _site}
+        with: {path: .}
       - id: d
         if: steps.swieze.outputs.pomin != '1'
         uses: actions/deploy-pages@v4

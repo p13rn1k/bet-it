@@ -12,6 +12,8 @@ function tr(file,dict){let s=strip(fs.readFileSync(path.join(R,file),'utf8'));/*
   return s}
 const OPT=new Set(["(${esc(x[1])})"]);
 const sub=(s,a,b)=>{if(s.split(a).length!==2){err.push('wstawka, trafien '+(s.split(a).length-1)+': '+a.slice(0,80));return s}return s.replace(a,()=>b)};
+/* zamknieta wersja: tylko jedna strona, bez kont, platnosci i typow. Otwarcie: OPEN=1 i CLOSED "off" w wrangler.jsonc */
+if(!process.env.OPEN){fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});fs.writeFileSync(path.join(D,'index.html'),`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${NAME}</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0d18;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:34px;margin:0 0 8px}p{margin:0;color:#aab3cc}</style></head><body><main><h1>${NAME}</h1><p>Not open yet.</p></main></body></html>`);fs.writeFileSync(path.join(D,'robots.txt'),'User-agent: *\nDisallow: /\n');console.log('Zbudowano zamknieta strone');process.exit(0)}
 fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(path.join(D,'app/art'),{recursive:true});
 let h=tr('index.html','en.txt');
 /* typy zapisane po polsku (historia bota) opisujemy od nowa z ich danych */

@@ -24,12 +24,6 @@ jobs:
       - run: node bot.js
         if: steps.swieze.outputs.pomin != '1'
         env: {ODDS_API_KEY: '${{ secrets.ODDS_API_KEY }}'}
-      # wersja z kontami (katalog site): dziala dopiero po ustawieniu zmiennej SITE_URL i klucza INGEST_KEY w repo
-      - name: Wyslij dane na platna strone
-        if: steps.swieze.outputs.pomin != '1' && vars.SITE_URL != ''
-        continue-on-error: true
-        run: node site/build.js && node site/publish.js
-        env: {SITE_URL: '${{ vars.SITE_URL }}', INGEST_KEY: '${{ secrets.INGEST_KEY }}'}
       - name: Zapisz dane
         if: steps.swieze.outputs.pomin != '1'
         run: |

@@ -5,10 +5,12 @@
   "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*", "/app", "/app/*"] },
   // magazyn "pickmatics-data" w Cloudflare (Storage & Databases -> KV)
   "kv_namespaces": [{ "binding": "DATA", "id": "aa8a7049f7224a7b9c19642243875da3" }],
-  // co godzine budzi bota
+  // co godzine budzi bota prywatnej strony na GitHub Pages. Przed otwarciem platnej wersji wylaczyc (regulamin GitHuba)
   "triggers": { "crons": ["7 * * * *"] },
   // Zwykle ustawienia. Klucze tajne (SUPABASE_SERVICE_KEY, STRIPE_KEY, STRIPE_WEBHOOK_SECRET, INGEST_KEY, GH_TOKEN) tylko przez: npx wrangler secret put NAZWA
   "vars": {
+    // "on" = strona zamknieta: bez kont, platnosci i danych. Otwarcie: README, czesc "Zamknieta wersja"
+    "CLOSED": "on",
     "SUPABASE_URL": "https://vkhhfworxxqumayctrzy.supabase.co",
     "SUPABASE_ANON_KEY": "sb_publishable_TB13flOYeh8hmcF-Zhx0fg_cfy6eCHO",
     "STRIPE_PRICE": "price_1UsAlFKeCZeO4GGWX7C9MANM",

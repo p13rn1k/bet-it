@@ -1,5 +1,15 @@
 # Płatna wersja strony (konta i subskrypcja)
 
+## Zamknięta wersja (stan obecny)
+
+Strona jest zamknięta: `CLOSED` w `wrangler.jsonc` i `build.js` bez `OPEN=1`. Nie ma kont, płatności ani danych, a bot nic tu nie wysyła. Budzik (`crons`) działa dalej, ale tylko dla prywatnej strony na GitHub Pages. Przed otwarciem:
+
+1. Pisemna zgoda Stripe na sprzedaż typów oraz regulaminy sprawdzone przez prawnika.
+2. Dane tylko ze źródeł, które pozwalają na użytek komercyjny. ESPN nie pozwala. Wersja bota bez ESPN jest w historii gita: `git show ffe338f`.
+3. Bot poza GitHub Actions i wyłączony budzik (regulamin GitHuba nie pozwala na obsługę płatnej usługi).
+4. Przywrócić w `bot.yml` krok wysyłający dane i dopasować tłumaczenia `en*.txt`. Braki pokaże `OPEN=1 node build.js`.
+5. Każde nowe źródło danych dopiero po przeczytaniu jego regulaminu.
+
 Obecna strona na GitHub Pages działa bez zmian. Ten katalog to osobna wersja po angielsku: 3 darmowe typy dziennie, reszta po wykupieniu subskrypcji.
 
 - `worker.js`: serwer (Cloudflare Worker). Płatne dane oddaje tylko osobom z aktywną subskrypcją.
